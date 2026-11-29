@@ -138,42 +138,6 @@ def show_result(result, ok_message, show_data=False):
             print(f"  {key}：{value}")
 
 
-CONFLICT_LABELS = {
-    "STUDENT_CONFLICT": "已選課程",
-    "ACTIVITY_CONFLICT": "已參加活動",
-    "ROOM_CONFLICT": "教室被占用",
-}
-
-
-def print_enrollment_result(result):
-    """依資料格式書 8.1 的格式印出加選檢查結果。"""
-    data = result["data"]
-    if not isinstance(data, dict) or "current_credits" not in data:
-        show_result(result, "完成")
-        return
-    print(f"學生：{data['student_id']}")
-    print(f"欲加選：{data['course_id']} {data['course_name']}")
-    print(f"選課結果：{'成功' if result['ok'] else '失敗'}")
-    for index, error in enumerate(result["errors"], 1):
-        detail = error["detail"]
-        if "day" in detail:
-            print(f"衝突 {index}：星期{DAY_NAMES[detail['day'] - 1]}"
-                  f"第 {detail['period']} 節")
-            label = CONFLICT_LABELS.get(error["code"], error["message"])
-            print(f" {label}：{detail.get('with_id')} {detail.get('with_name')}")
-        else:
-            print(f"衝突 {index}：{error['message']}")
-            print(f" 細節：{detail}")
-    print(f"目前學分：{data['current_credits']}")
-    print(f"加選後學分：{data['new_credits']}")
-    print(f"學分上限：{data['credit_limit']}")
-
-
-def do_enrollment(state, function):
-    """詢問學號與課號，呼叫檢查或加選函式，用規格格式顯示。"""
-    student_id = ask("學號：")
-    course_id = ask("課號：")
-    print_enrollment_result(function(state, student_id, course_id))
 
 CONFLICT_LABELS = {
     "STUDENT_CONFLICT": "已選課程",
@@ -422,9 +386,9 @@ def run_menu(title, items, state, back_label="返回"):
             print("無效的選項")
 
 
-def build_menus():
-    """建立各層選單內容，回傳頂層選單項目。"""
-    course_items = [
+def _course_menu(state):
+    """課程管理子選單。"""
+    items = [
         ("新增課程", lambda s: do_create(s, add_course, COURSE_FIELDS, "新增課程")),
         ("修改課程", lambda s: do_modify(s, modify_course, "課號",
                                        COURSE_FIELDS[1:], "修改課程")),
@@ -434,22 +398,42 @@ def build_menus():
         ("查詢課程", do_query_courses),
         ("查詢修課名單", do_list_students),
     ]
-    people_items = [
+    run_menu("課程管理", items, state)
+
+
+def _people_menu(state):
+    """學生與教室子選單。"""
+    items = [
         ("新增學生", lambda s: do_create(s, add_student, STUDENT_FIELDS, "新增學生")),
         ("刪除學生", lambda s: do_by_one_id(s, delete_student, "學號", "刪除學生")),
         ("新增教室", lambda s: do_create(s, add_room, ROOM_FIELDS, "新增教室")),
         ("刪除教室", lambda s: do_by_one_id(s, delete_room, "教室代號", "刪除教室")),
     ]
-    enroll_items = [
+    run_menu("學生與教室", items, state)
+
+
+def _enroll_menu(state):
+    """選課子選單。"""
+    items = [
         ("檢查能否加選（不加選）", lambda s: do_enrollment(s, check_enrollment)),
         ("加選課程", lambda s: do_enrollment(s, enroll)),
         ("退選課程", lambda s: do_by_two_ids(s, drop, "學號", "課號", "退選")),
     ]
-    schedule_items = [
+    run_menu("選課", items, state)
+
+
+def _schedule_menu(state):
+    """課表子選單。"""
+    items = [
         ("查看個人課表", do_schedule),
         ("查詢空閒時段", do_free_blocks),
     ]
-    activity_items = [
+    run_menu("課表", items, state)
+
+
+def _activity_menu(state):
+    """活動子選單。"""
+    items = [
         ("建立活動", lambda s: do_create(s, add_activity, ACTIVITY_FIELDS,
                                        "建立活動")),
         ("配置教室", lambda s: do_by_one_id(s, assign_room, "活動代號",
@@ -466,12 +450,17 @@ def build_menus():
         ("取消報名", lambda s: do_by_two_ids(
             s, cancel_signup, "學號", "活動代號", "取消報名")),
     ]
+    run_menu("活動", items, state)
+
+
+def build_menus():
+    """回傳頂層選單項目。"""
     return [
-        ("課程管理", lambda s: run_menu("課程管理", course_items, s)),
-        ("學生與教室", lambda s: run_menu("學生與教室", people_items, s)),
-        ("選課", lambda s: run_menu("選課", enroll_items, s)),
-        ("課表", lambda s: run_menu("課表", schedule_items, s)),
-        ("活動", lambda s: run_menu("活動", activity_items, s)),
+        ("課程管理", _course_menu),
+        ("學生與教室", _people_menu),
+        ("選課", _enroll_menu),
+        ("課表", _schedule_menu),
+        ("活動", _activity_menu),
         ("載入示範資料（暫時）", load_demo_data),
     ]
 
