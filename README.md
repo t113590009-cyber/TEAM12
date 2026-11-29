@@ -21,7 +21,7 @@ python -m pip install pytest
 python main.py
 ```
 
-啟動時會從 `data/` 載入資料（缺檔或壞資料會顯示錯誤，但程式不中止），離開時會自動存檔。
+F6 接上後才會支援啟動時載入資料與離開時自動存檔。
 
 > Windows 若 `python` 指令無法使用，可改用 `py main.py`。
 
