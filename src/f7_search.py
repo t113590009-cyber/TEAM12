@@ -15,34 +15,45 @@ DEFAULT_WEIGHTS = {
 }
 
 
+def _course_list_errors(state, course_ids):
+    """檢查課號清單型態、存在性與是否已取消。"""
+    if not isinstance(course_ids, list):
+        return [make_error("INVALID_FIELD", "課號清單必須為 list", {"field": "course_ids"})]
+    errors = []
+    for cid in course_ids:
+        if not isinstance(cid, str):
+            errors.append(make_error("INVALID_FIELD", "課號必須為字串", {"field": "course_ids"}))
+        elif cid not in state.courses:
+            errors.append(make_error("NOT_FOUND", "找不到資料", {"kind": "course", "course_id": cid}))
+        elif state.courses[cid].get("status", "active") == "cancelled":
+            errors.append(make_error("COURSE_CANCELLED", "課程已取消", {"course_id": cid}))
+    return errors
+
+
+def _weights_errors(weights):
+    """檢查自訂權重字典：可為 None；有傳入時值必須為非 bool 數值。"""
+    if weights is None:
+        return []
+    is_valid = isinstance(weights, dict) and all(
+        not isinstance(v, bool) and isinstance(v, (int, float)) for v in weights.values()
+    )
+    if not is_valid:
+        return [make_error("INVALID_FIELD", "權重設定不合法", {"field": "weights"})]
+    return []
+
+
 def _validate_score_inputs(state, student_id, course_ids, criteria, weights):
-    """驗證 score_schedule 傳入參數，回傳錯誤清單。"""
+    """驗證 score_schedule 傳入參數，一次收集全部錯誤。"""
     errors = []
     if not isinstance(student_id, str):
         errors.append(make_error("INVALID_FIELD", "學號必須為字串", {"field": "student_id"}))
     elif student_id not in state.students:
         errors.append(make_error("NOT_FOUND", "找不到資料", {"kind": "student", "student_id": student_id}))
 
-    if not isinstance(course_ids, list):
-        errors.append(make_error("INVALID_FIELD", "課號清單必須為 list", {"field": "course_ids"}))
-    else:
-        for cid in course_ids:
-            if not isinstance(cid, str):
-                errors.append(make_error("INVALID_FIELD", "課號必須為字串", {"field": "course_ids"}))
-            elif cid not in state.courses:
-                errors.append(make_error("NOT_FOUND", "找不到資料", {"kind": "course", "course_id": cid}))
-            elif state.courses[cid].get("status", "active") == "cancelled":
-                errors.append(make_error("COURSE_CANCELLED", "課程已取消", {"course_id": cid}))
-
+    errors.extend(_course_list_errors(state, course_ids))
     if not isinstance(criteria, dict):
         errors.append(make_error("INVALID_FIELD", "條件必須為 dict", {"field": "criteria"}))
-
-    if weights is not None:
-        if not isinstance(weights, dict) or any(
-            isinstance(v, bool) or not isinstance(v, (int, float)) for v in weights.values()
-        ):
-            errors.append(make_error("INVALID_FIELD", "權重設定不合法", {"field": "weights"}))
-
+    errors.extend(_weights_errors(weights))
     return errors
 
 
@@ -59,8 +70,33 @@ def _collect_slots(state, all_course_ids):
     return slots
 
 
+def _pair_travel_minutes(b_curr, b_next, travel_time_fn):
+    """計算相鄰兩堂課換棟的移動分鐘數；同棟或未提供函式時回傳 0.0。"""
+    if travel_time_fn is None or b_curr == b_next:
+        return 0.0
+    minutes = travel_time_fn(b_curr, b_next)
+    if not isinstance(minutes, bool) and isinstance(minutes, (int, float)) and minutes >= 0:
+        return float(minutes)
+    return 0.0
+
+
+def _day_summary(items, travel_time_fn):
+    """統計單日的 (空堂數, 連堂對數, 移動分鐘數)。"""
+    sorted_items = sorted(items, key=lambda item: item[0])
+    periods = sorted({p for p, _ in sorted_items})
+    free_gaps = (periods[-1] - periods[0] + 1) - len(periods)
+
+    adjacent_pairs = 0
+    travel_minutes = 0.0
+    for (p_curr, b_curr), (p_next, b_next) in zip(sorted_items, sorted_items[1:]):
+        if p_next - p_curr == 1:
+            adjacent_pairs += 1
+            travel_minutes += _pair_travel_minutes(b_curr, b_next, travel_time_fn)
+    return free_gaps, adjacent_pairs, travel_minutes
+
+
 def _daily_metrics(slots, travel_time_fn):
-    """計算每日相關指標：到校天數、空堂、早八、相鄰連堂與跨棟移動時間。"""
+    """彙總七天指標：(到校天數, 空堂, 早八, 連堂對數, 移動分鐘數)。"""
     by_day = {}
     for day, p_idx, building in slots:
         by_day.setdefault(day, []).append((p_idx, building))
@@ -68,21 +104,11 @@ def _daily_metrics(slots, travel_time_fn):
     free_gaps = 0
     adjacent_pairs = 0
     travel_minutes = 0.0
-
     for items in by_day.values():
-        items.sort(key=lambda item: item[0])
-        periods = sorted({p for p, _ in items})
-        free_gaps += (periods[-1] - periods[0] + 1) - len(periods)
-
-        for index in range(len(items) - 1):
-            p_curr, b_curr = items[index]
-            p_next, b_next = items[index + 1]
-            if p_next - p_curr == 1:
-                adjacent_pairs += 1
-                if travel_time_fn is not None and b_curr != b_next:
-                    minutes = travel_time_fn(b_curr, b_next)
-                    if not isinstance(minutes, bool) and isinstance(minutes, (int, float)) and minutes >= 0:
-                        travel_minutes += float(minutes)
+        gaps, pairs, minutes = _day_summary(items, travel_time_fn)
+        free_gaps += gaps
+        adjacent_pairs += pairs
+        travel_minutes += minutes
 
     early_morning = sum(1 for _, p_idx, _ in slots if p_idx == 1)
     return len(by_day), free_gaps, early_morning, adjacent_pairs, travel_minutes
@@ -104,12 +130,12 @@ def score_schedule(state, student_id, course_ids, criteria, weights=None, travel
     all_course_ids = sorted(set(enrolled) | set(course_ids))
     slots = _collect_slots(state, all_course_ids)
 
-    wanted = set(criteria.get("wanted_courses", []))
+    wanted = set(criteria.get("wanted_courses") or [])
     wanted_total = len(wanted)
     wanted_count = len(wanted & set(all_course_ids))
     wanted_ratio = (wanted_count / wanted_total) if wanted_total else 0.0
 
-    preferred_days = set(criteria.get("preferred_days", []))
+    preferred_days = set(criteria.get("preferred_days") or [])
     pref_ratio = (
         sum(1 for day, _, _ in slots if day in preferred_days) / len(slots)
         if preferred_days and slots else 0.0
@@ -119,16 +145,17 @@ def score_schedule(state, student_id, course_ids, criteria, weights=None, travel
         slots, travel_time_fn
     )
 
-    active_weights = {**DEFAULT_WEIGHTS, **(weights or {})}
-    breakdown = {
-        "wanted_ratio": wanted_ratio * active_weights["wanted_ratio"] + 0.0,
-        "preferred_days": pref_ratio * active_weights["preferred_days"] + 0.0,
-        "school_days": school_days * active_weights["school_days"] + 0.0,
-        "free_gaps": free_gaps * active_weights["free_gaps"] + 0.0,
-        "early_morning": early_morning * active_weights["early_morning"] + 0.0,
-        "compactness": adjacent_pairs * active_weights["compactness"] + 0.0,
-        "travel_penalty": travel_minutes * active_weights["travel_penalty"] + 0.0,
+    raw_factors = {
+        "wanted_ratio": wanted_ratio,
+        "preferred_days": pref_ratio,
+        "school_days": school_days,
+        "free_gaps": free_gaps,
+        "early_morning": early_morning,
+        "compactness": adjacent_pairs,
+        "travel_penalty": travel_minutes,
     }
+    active_weights = {**DEFAULT_WEIGHTS, **(weights or {})}
+    breakdown = {key: value * active_weights[key] + 0.0 for key, value in raw_factors.items()}
     metrics = {
         "wanted_count": wanted_count,
         "wanted_total": wanted_total,
