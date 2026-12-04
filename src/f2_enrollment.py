@@ -12,6 +12,22 @@ def _not_found(kind, key, value):
     return make_error("NOT_FOUND", "找不到資料", {"kind": kind, key: value})
 
 
+def _existence_errors(state, student_id, course_id):
+    """學生與課程是否存在,不存在各回一筆 NOT_FOUND。
+
+    Input: state、student_id、course_id
+    Process: 代號必須是字串且存在於 state,才算存在
+    Output: 錯誤清單,都存在回 []
+    Boundary: 代號為 list、dict 等不可雜湊型態時回 NOT_FOUND,不拋例外
+    """
+    errors = []
+    if not isinstance(student_id, str) or student_id not in state.students:
+        errors.append(_not_found("student", "student_id", student_id))
+    if not isinstance(course_id, str) or course_id not in state.courses:
+        errors.append(_not_found("course", "course_id", course_id))
+    return errors
+
+
 def _precheck_errors(state, student_id, course_id):
     """前置檢查,依序為 NOT_FOUND、COURSE_CANCELLED、ALREADY_ENROLLED。
 
@@ -20,11 +36,7 @@ def _precheck_errors(state, student_id, course_id):
     Output: 錯誤清單,全部通過回 []
     Boundary: 學生與課程都不存在時回兩筆 NOT_FOUND
     """
-    errors = []
-    if not isinstance(student_id, str) or student_id not in state.students:
-        errors.append(_not_found("student", "student_id", student_id))
-    if not isinstance(course_id, str) or course_id not in state.courses:
-        errors.append(_not_found("course", "course_id", course_id))
+    errors = _existence_errors(state, student_id, course_id)
     if errors:
         return errors
     if state.courses[course_id].get("status", "active") == "cancelled":
@@ -173,11 +185,7 @@ def drop(state, student_id, course_id):
     Boundary: 學生與課程都不存在回兩筆 NOT_FOUND;沒選過回 NOT_ENROLLED;
               失敗時 state 不變
     """
-    errors = []
-    if not isinstance(student_id, str) or student_id not in state.students:
-        errors.append(_not_found("student", "student_id", student_id))
-    if not isinstance(course_id, str) or course_id not in state.courses:
-        errors.append(_not_found("course", "course_id", course_id))
+    errors = _existence_errors(state, student_id, course_id)
     if errors:
         return make_result(None, errors)
     if (student_id, course_id) not in state.enrollments:
