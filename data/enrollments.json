@@ -1,0 +1,415 @@
+{
+  "activity_signups": [
+    {
+      "activity_id": "A001",
+      "student_id": "115590001"
+    },
+    {
+      "activity_id": "A002",
+      "student_id": "115590001"
+    },
+    {
+      "activity_id": "A003",
+      "student_id": "115590001"
+    },
+    {
+      "activity_id": "A010",
+      "student_id": "115590001"
+    },
+    {
+      "activity_id": "A001",
+      "student_id": "115590002"
+    },
+    {
+      "activity_id": "A002",
+      "student_id": "115590002"
+    },
+    {
+      "activity_id": "A003",
+      "student_id": "115590002"
+    },
+    {
+      "activity_id": "A004",
+      "student_id": "115590002"
+    },
+    {
+      "activity_id": "A001",
+      "student_id": "115590003"
+    },
+    {
+      "activity_id": "A003",
+      "student_id": "115590003"
+    },
+    {
+      "activity_id": "A006",
+      "student_id": "115590003"
+    },
+    {
+      "activity_id": "A001",
+      "student_id": "115590004"
+    },
+    {
+      "activity_id": "A006",
+      "student_id": "115590004"
+    },
+    {
+      "activity_id": "A007",
+      "student_id": "115590004"
+    },
+    {
+      "activity_id": "A001",
+      "student_id": "115590005"
+    },
+    {
+      "activity_id": "A006",
+      "student_id": "115590005"
+    },
+    {
+      "activity_id": "A007",
+      "student_id": "115590005"
+    },
+    {
+      "activity_id": "A010",
+      "student_id": "115590005"
+    },
+    {
+      "activity_id": "A003",
+      "student_id": "115590006"
+    },
+    {
+      "activity_id": "A006",
+      "student_id": "115590006"
+    },
+    {
+      "activity_id": "A007",
+      "student_id": "115590006"
+    },
+    {
+      "activity_id": "A003",
+      "student_id": "115590007"
+    },
+    {
+      "activity_id": "A006",
+      "student_id": "115590007"
+    },
+    {
+      "activity_id": "A008",
+      "student_id": "115590007"
+    },
+    {
+      "activity_id": "A003",
+      "student_id": "115590008"
+    },
+    {
+      "activity_id": "A006",
+      "student_id": "115590008"
+    },
+    {
+      "activity_id": "A008",
+      "student_id": "115590008"
+    },
+    {
+      "activity_id": "A004",
+      "student_id": "115590009"
+    },
+    {
+      "activity_id": "A006",
+      "student_id": "115590009"
+    },
+    {
+      "activity_id": "A004",
+      "student_id": "115590010"
+    },
+    {
+      "activity_id": "A005",
+      "student_id": "115590011"
+    },
+    {
+      "activity_id": "A005",
+      "student_id": "115590012"
+    },
+    {
+      "activity_id": "A010",
+      "student_id": "115590013"
+    }
+  ],
+  "course_enrollments": [
+    {
+      "course_id": "1150001",
+      "student_id": "115590001"
+    },
+    {
+      "course_id": "1150002",
+      "student_id": "115590001"
+    },
+    {
+      "course_id": "1150003",
+      "student_id": "115590001"
+    },
+    {
+      "course_id": "1150004",
+      "student_id": "115590001"
+    },
+    {
+      "course_id": "1150005",
+      "student_id": "115590001"
+    },
+    {
+      "course_id": "1150004",
+      "student_id": "115590002"
+    },
+    {
+      "course_id": "1150005",
+      "student_id": "115590002"
+    },
+    {
+      "course_id": "1150006",
+      "student_id": "115590002"
+    },
+    {
+      "course_id": "1150007",
+      "student_id": "115590002"
+    },
+    {
+      "course_id": "1150008",
+      "student_id": "115590002"
+    },
+    {
+      "course_id": "1150007",
+      "student_id": "115590003"
+    },
+    {
+      "course_id": "1150008",
+      "student_id": "115590003"
+    },
+    {
+      "course_id": "1150009",
+      "student_id": "115590003"
+    },
+    {
+      "course_id": "1150010",
+      "student_id": "115590003"
+    },
+    {
+      "course_id": "1150011",
+      "student_id": "115590003"
+    },
+    {
+      "course_id": "1150010",
+      "student_id": "115590004"
+    },
+    {
+      "course_id": "1150011",
+      "student_id": "115590004"
+    },
+    {
+      "course_id": "1150012",
+      "student_id": "115590004"
+    },
+    {
+      "course_id": "1150013",
+      "student_id": "115590004"
+    },
+    {
+      "course_id": "1150014",
+      "student_id": "115590004"
+    },
+    {
+      "course_id": "1150013",
+      "student_id": "115590005"
+    },
+    {
+      "course_id": "1150014",
+      "student_id": "115590005"
+    },
+    {
+      "course_id": "1150015",
+      "student_id": "115590005"
+    },
+    {
+      "course_id": "1150016",
+      "student_id": "115590005"
+    },
+    {
+      "course_id": "1150017",
+      "student_id": "115590005"
+    },
+    {
+      "course_id": "1150001",
+      "student_id": "115590006"
+    },
+    {
+      "course_id": "1150016",
+      "student_id": "115590006"
+    },
+    {
+      "course_id": "1150017",
+      "student_id": "115590006"
+    },
+    {
+      "course_id": "1150018",
+      "student_id": "115590006"
+    },
+    {
+      "course_id": "1150019",
+      "student_id": "115590006"
+    },
+    {
+      "course_id": "1150001",
+      "student_id": "115590007"
+    },
+    {
+      "course_id": "1150002",
+      "student_id": "115590007"
+    },
+    {
+      "course_id": "1150003",
+      "student_id": "115590007"
+    },
+    {
+      "course_id": "1150004",
+      "student_id": "115590007"
+    },
+    {
+      "course_id": "1150019",
+      "student_id": "115590007"
+    },
+    {
+      "course_id": "1150003",
+      "student_id": "115590008"
+    },
+    {
+      "course_id": "1150004",
+      "student_id": "115590008"
+    },
+    {
+      "course_id": "1150005",
+      "student_id": "115590008"
+    },
+    {
+      "course_id": "1150006",
+      "student_id": "115590008"
+    },
+    {
+      "course_id": "1150007",
+      "student_id": "115590008"
+    },
+    {
+      "course_id": "1150006",
+      "student_id": "115590009"
+    },
+    {
+      "course_id": "1150007",
+      "student_id": "115590009"
+    },
+    {
+      "course_id": "1150009",
+      "student_id": "115590009"
+    },
+    {
+      "course_id": "1150010",
+      "student_id": "115590009"
+    },
+    {
+      "course_id": "1150009",
+      "student_id": "115590010"
+    },
+    {
+      "course_id": "1150010",
+      "student_id": "115590010"
+    },
+    {
+      "course_id": "1150011",
+      "student_id": "115590010"
+    },
+    {
+      "course_id": "1150012",
+      "student_id": "115590010"
+    },
+    {
+      "course_id": "1150013",
+      "student_id": "115590010"
+    },
+    {
+      "course_id": "1150012",
+      "student_id": "115590011"
+    },
+    {
+      "course_id": "1150013",
+      "student_id": "115590011"
+    },
+    {
+      "course_id": "1150014",
+      "student_id": "115590011"
+    },
+    {
+      "course_id": "1150015",
+      "student_id": "115590011"
+    },
+    {
+      "course_id": "1150016",
+      "student_id": "115590011"
+    },
+    {
+      "course_id": "1150015",
+      "student_id": "115590012"
+    },
+    {
+      "course_id": "1150016",
+      "student_id": "115590012"
+    },
+    {
+      "course_id": "1150017",
+      "student_id": "115590012"
+    },
+    {
+      "course_id": "1150018",
+      "student_id": "115590012"
+    },
+    {
+      "course_id": "1150019",
+      "student_id": "115590012"
+    },
+    {
+      "course_id": "1150001",
+      "student_id": "115590013"
+    },
+    {
+      "course_id": "1150002",
+      "student_id": "115590013"
+    },
+    {
+      "course_id": "1150003",
+      "student_id": "115590013"
+    },
+    {
+      "course_id": "1150018",
+      "student_id": "115590013"
+    },
+    {
+      "course_id": "1150019",
+      "student_id": "115590013"
+    },
+    {
+      "course_id": "1150002",
+      "student_id": "115590014"
+    },
+    {
+      "course_id": "1150003",
+      "student_id": "115590014"
+    },
+    {
+      "course_id": "1150004",
+      "student_id": "115590014"
+    },
+    {
+      "course_id": "1150005",
+      "student_id": "115590014"
+    },
+    {
+      "course_id": "1150006",
+      "student_id": "115590014"
+    }
+  ],
+  "version": 1
+}

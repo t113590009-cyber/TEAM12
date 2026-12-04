@@ -1,0 +1,95 @@
+{
+  "records": [
+    {
+      "credit_limit": 9,
+      "department": "資工三甲",
+      "name": "學生1",
+      "student_id": "115590001"
+    },
+    {
+      "credit_limit": 24,
+      "department": "資工三甲",
+      "name": "學生2",
+      "student_id": "115590002"
+    },
+    {
+      "credit_limit": 24,
+      "department": "資工三甲",
+      "name": "學生3",
+      "student_id": "115590003"
+    },
+    {
+      "credit_limit": 24,
+      "department": "資工三甲",
+      "name": "學生4",
+      "student_id": "115590004"
+    },
+    {
+      "credit_limit": 24,
+      "department": "資工三甲",
+      "name": "學生5",
+      "student_id": "115590005"
+    },
+    {
+      "credit_limit": 24,
+      "department": "資工三甲",
+      "name": "學生6",
+      "student_id": "115590006"
+    },
+    {
+      "credit_limit": 24,
+      "department": "資工三甲",
+      "name": "學生7",
+      "student_id": "115590007"
+    },
+    {
+      "credit_limit": 24,
+      "department": "資工三甲",
+      "name": "學生8",
+      "student_id": "115590008"
+    },
+    {
+      "credit_limit": 24,
+      "department": "資工三甲",
+      "name": "學生9",
+      "student_id": "115590009"
+    },
+    {
+      "credit_limit": 24,
+      "department": "資工三甲",
+      "name": "學生10",
+      "student_id": "115590010"
+    },
+    {
+      "credit_limit": 24,
+      "department": "資工三甲",
+      "name": "學生11",
+      "student_id": "115590011"
+    },
+    {
+      "credit_limit": 24,
+      "department": "資工三甲",
+      "name": "學生12",
+      "student_id": "115590012"
+    },
+    {
+      "credit_limit": 24,
+      "department": "資工三甲",
+      "name": "學生13",
+      "student_id": "115590013"
+    },
+    {
+      "credit_limit": 24,
+      "department": "資工三甲",
+      "name": "學生14",
+      "student_id": "115590014"
+    },
+    {
+      "credit_limit": 24,
+      "department": "資工三甲",
+      "name": "學生15",
+      "student_id": "115590015"
+    }
+  ],
+  "version": 1
+}

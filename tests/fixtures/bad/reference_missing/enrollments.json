@@ -1,0 +1,15 @@
+{
+  "activity_signups": [
+    {
+      "activity_id": "A001",
+      "student_id": "115590001"
+    }
+  ],
+  "course_enrollments": [
+    {
+      "course_id": "1150001",
+      "student_id": "115590001"
+    }
+  ],
+  "version": 1
+}

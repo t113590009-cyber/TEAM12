@@ -1,0 +1,42 @@
+{
+  "records": [
+    {
+      "building": "一教",
+      "capacity": 20,
+      "equipment": [],
+      "room_id": "R101"
+    },
+    {
+      "building": "一教",
+      "capacity": 40,
+      "equipment": [],
+      "room_id": "R102"
+    },
+    {
+      "building": "二教",
+      "capacity": 60,
+      "equipment": [
+        "projector"
+      ],
+      "room_id": "R103"
+    },
+    {
+      "building": "二教",
+      "capacity": 80,
+      "equipment": [
+        "projector"
+      ],
+      "room_id": "R104"
+    },
+    {
+      "building": "二教",
+      "capacity": 100,
+      "equipment": [
+        "computer",
+        "projector"
+      ],
+      "room_id": "R105"
+    }
+  ],
+  "version": 1
+}
