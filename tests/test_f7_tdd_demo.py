@@ -1,9 +1,8 @@
-
 import pytest
 
 
 def score_matches_breakdown(total_score, breakdown):
-    return False
+    return total_score == sum(breakdown.values())
 
 
 @pytest.mark.normal
