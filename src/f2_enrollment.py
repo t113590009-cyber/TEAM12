@@ -21,9 +21,9 @@ def _precheck_errors(state, student_id, course_id):
     Boundary: 學生與課程都不存在時回兩筆 NOT_FOUND
     """
     errors = []
-    if student_id not in state.students:
+    if not isinstance(student_id, str) or student_id not in state.students:
         errors.append(_not_found("student", "student_id", student_id))
-    if course_id not in state.courses:
+    if not isinstance(course_id, str) or course_id not in state.courses:
         errors.append(_not_found("course", "course_id", course_id))
     if errors:
         return errors
@@ -174,9 +174,9 @@ def drop(state, student_id, course_id):
               失敗時 state 不變
     """
     errors = []
-    if student_id not in state.students:
+    if not isinstance(student_id, str) or student_id not in state.students:
         errors.append(_not_found("student", "student_id", student_id))
-    if course_id not in state.courses:
+    if not isinstance(course_id, str) or course_id not in state.courses:
         errors.append(_not_found("course", "course_id", course_id))
     if errors:
         return make_result(None, errors)
