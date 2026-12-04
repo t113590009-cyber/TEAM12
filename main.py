@@ -13,9 +13,11 @@ from src.f4_activity import (
     assign_room, check_signup, signup_activity, cancel_signup,
 )
 from src.f5_filter import filter_courses
+from src.f6_storage import load_all, save_all
 # F3 統一檔名（D 負責）後，這一行改成 from src.f3_schedule import ...
 from src.schedule import build_schedule, find_free_blocks
 
+DATA_DIR = "data"
 DAY_NAMES = ("一", "二", "三", "四", "五", "六", "日")
 STAT_LABELS = (
     ("course_count", "課程數"),
@@ -421,6 +423,34 @@ def load_demo_data(state):
                 print_errors(result["errors"])
     print("示範資料已載入（若有錯誤，代表該筆已存在或資料不合法）")
 
+def print_load_report(errors):
+    """載入後的提示：缺檔只提示一行，其他錯誤沿用統一格式。"""
+    others = []
+    for error in errors:
+        if error["code"] == "FILE_NOT_FOUND":
+            print(f"找不到 {error['detail']['file']}，以空資料載入")
+        else:
+            others.append(error)
+    if others:
+        print_errors(others)
+
+
+def load_state(folder=DATA_DIR):
+    """從資料夾載入 State；有問題只提示，程式不中止。"""
+    result = load_all(folder)
+    print_load_report(result["errors"])
+    return result["data"]
+
+
+def save_state(state, folder=DATA_DIR):
+    """把 State 存到資料夾，結果用統一格式顯示。"""
+    show_result(save_all(state, folder), "資料已存檔")
+
+
+def do_f7_placeholder(state):
+    """F7 入口預留：評分排序完成後換成真正的功能。"""
+    print("F7 多條件最佳課表搜尋開發中，第 11 週後開放")
+
 
 # ---------- 選單 ----------
 
@@ -516,17 +546,19 @@ def build_menus():
         ("課表", _schedule_menu),
         ("活動", _activity_menu),
         ("課程篩選", do_filter),
+        ("多條件最佳課表（F7，開發中）", do_f7_placeholder),
         ("載入示範資料（暫時）", load_demo_data),
     ]
 
 
-def main():
-    """建立 State，進入主選單。"""
-    state = State()
+def main(data_dir=DATA_DIR):
+    """載入資料、進入主選單，離開時自動存檔。"""
+    state = load_state(data_dir)
     try:
         run_menu("選課與課表規劃系統", build_menus(), state, "離開")
     except (KeyboardInterrupt, EOFError):
         print("\n已中斷")
+    save_state(state, data_dir)
     print("再見")
 
 
