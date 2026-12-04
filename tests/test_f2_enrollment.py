@@ -362,3 +362,30 @@ def test_enroll_drop_then_enroll_again(state):
     assert drop(state, "115590001", "1150001")["ok"] is True
     assert state.enrollments == set()
     assert enroll(state, "115590001", "1150001")["ok"] is True
+
+@pytest.mark.error
+@pytest.mark.parametrize("student_id, course_id", [
+    (["115590001"], "1150001"),
+    ("115590001", {"course_id": "1150001"}),
+])
+def test_check_enrollment_unhashable_id_reports_not_found(state, student_id, course_id):
+    put_student(state)
+    put_course(state)
+    result = check_enrollment(state, student_id, course_id)
+    assert result["ok"] is False
+    assert [e["code"] for e in result["errors"]] == ["NOT_FOUND"]
+
+
+@pytest.mark.error
+@pytest.mark.parametrize("student_id, course_id", [
+    (["115590001"], "1150001"),
+    ("115590001", {"course_id": "1150001"}),
+])
+def test_drop_unhashable_id_reports_not_found(state, student_id, course_id):
+    put_student(state)
+    put_course(state)
+    before = copy.deepcopy(state.enrollments)
+    result = drop(state, student_id, course_id)
+    assert result["ok"] is False
+    assert [e["code"] for e in result["errors"]] == ["NOT_FOUND"]
+    assert state.enrollments == before
