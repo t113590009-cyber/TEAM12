@@ -220,3 +220,87 @@ def test_score_schedule_invalid_input_types(state):
     res2 = score_schedule(state, "115590001", [], {}, weights={"school_days": True})
     assert res2["ok"] is False
     assert [e["code"] for e in res2["errors"]] == ["INVALID_FIELD"]
+
+
+@pytest.mark.error
+def test_score_schedule_invalid_criteria_fields(state):
+    """wanted_courses 含不可雜湊元素或為字串、preferred_days 非 list 均回報 INVALID_FIELD。"""
+    put_student(state)
+    put_course(state, "1150001", [{"day": 2, "period": "2"}])
+
+    res1 = score_schedule(state, "115590001", ["1150001"], {"wanted_courses": [["x"]]})
+    assert res1["ok"] is False
+    assert [e["code"] for e in res1["errors"]] == ["INVALID_FIELD"]
+
+    res2 = score_schedule(state, "115590001", ["1150001"], {"wanted_courses": "1150001"})
+    assert res2["ok"] is False
+    assert [e["code"] for e in res2["errors"]] == ["INVALID_FIELD"]
+
+    res3 = score_schedule(state, "115590001", ["1150001"], {"preferred_days": 5})
+    assert res3["ok"] is False
+    assert [e["code"] for e in res3["errors"]] == ["INVALID_FIELD"]
+
+
+@pytest.mark.error
+def test_score_schedule_weights_unknown_key_and_nonfinite(state):
+    """weights 含未知鍵或 nan/inf 時回報 INVALID_FIELD。"""
+    put_student(state)
+    for bad_weights in (
+        {"foo": 1},
+        {"school_days": float("nan")},
+        {"school_days": float("inf")},
+    ):
+        res = score_schedule(state, "115590001", [], {}, weights=bad_weights)
+        assert res["ok"] is False
+        assert [e["code"] for e in res["errors"]] == ["INVALID_FIELD"]
+
+
+@pytest.mark.error
+def test_score_schedule_travel_time_fn_errors(state):
+    """travel_time_fn 回傳異常值回報 INVALID_TRAVEL_TIME，回傳 inf 回報 UNREACHABLE_BUILDING。"""
+    put_student(state)
+    put_course(state, "1150001", [{"day": 2, "period": "2"}], room_id="R101")
+    put_course(state, "1150002", [{"day": 2, "period": "3"}], room_id="R102")
+
+    for bad_val in (None, -5, float("nan")):
+        res = score_schedule(
+            state, "115590001", ["1150001", "1150002"], {},
+            travel_time_fn=lambda a, b, v=bad_val: v,
+        )
+        assert res["ok"] is False
+        assert [e["code"] for e in res["errors"]] == ["INVALID_TRAVEL_TIME"]
+
+    res_inf = score_schedule(
+        state, "115590001", ["1150001", "1150002"], {},
+        travel_time_fn=lambda a, b: float("inf"),
+    )
+    assert res_inf["ok"] is False
+    assert [e["code"] for e in res_inf["errors"]] == ["UNREACHABLE_BUILDING"]
+
+
+@pytest.mark.error
+def test_score_schedule_conflict_courses_reports_student_conflict(state):
+    """course_ids 內部課程互相衝堂時回報 STUDENT_CONFLICT。"""
+    put_student(state)
+    put_course(state, "1150001", [{"day": 2, "period": "2"}], room_id="R101")
+    put_course(state, "1150002", [{"day": 2, "period": "2"}], room_id="R102")
+
+    res = score_schedule(state, "115590001", ["1150001", "1150002"], {})
+    assert res["ok"] is False
+    assert res["data"] is None
+    assert [e["code"] for e in res["errors"]] == ["STUDENT_CONFLICT"]
+
+
+@pytest.mark.boundary
+def test_score_schedule_ignores_cancelled_enrolled_course(state):
+    """已選但被取消的課程不應納入週課表或 wanted_ratio 計算。"""
+    put_student(state)
+    put_course(state, "1150001", [{"day": 2, "period": "2"}])
+    enroll(state, "115590001", "1150001")
+    cancel_course(state, "1150001")
+
+    res = score_schedule(state, "115590001", [], {"wanted_courses": ["1150001"]})
+    assert res["ok"] is True
+    assert res["data"]["metrics"]["school_days_count"] == 0
+    assert res["data"]["metrics"]["wanted_count"] == 0
+    assert res["data"]["total_score"] == 0.0
