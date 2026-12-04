@@ -2,7 +2,6 @@
 
 目前接上 F1～F5。F6（存檔與載入）合併進 main 後再補。
 """
-from src.common.state import State
 from src.f1_data import (
     add_course, modify_course, delete_course, cancel_course, query_courses,
     list_course_students, add_student, delete_student, add_room, delete_room,
