@@ -1,0 +1,53 @@
+{
+  "records": [
+    {
+      "capacity": 30,
+      "category": "required",
+      "course_id": "1150001",
+      "credits": 3,
+      "name": "微積分",
+      "room_id": "R101",
+      "slots": [
+        {
+          "day": 2,
+          "period": "3"
+        }
+      ],
+      "status": "active",
+      "teacher": "王大明"
+    },
+    {
+      "capacity": 30,
+      "category": "required",
+      "course_id": "1150002",
+      "credits": 3,
+      "name": "物理",
+      "room_id": "R102",
+      "slots": [
+        {
+          "day": 3,
+          "period": "1"
+        }
+      ],
+      "status": "active",
+      "teacher": "王大明"
+    },
+    {
+      "capacity": 30,
+      "category": "elective",
+      "course_id": "1150003",
+      "credits": 3,
+      "name": "化學",
+      "room_id": "R999",
+      "slots": [
+        {
+          "day": 4,
+          "period": "2"
+        }
+      ],
+      "status": "active",
+      "teacher": "李小美"
+    }
+  ],
+  "version": 1
+}

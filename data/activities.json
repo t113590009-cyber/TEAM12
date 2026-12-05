@@ -1,0 +1,143 @@
+{
+  "records": [
+    {
+      "activity_id": "A001",
+      "activity_type": "study",
+      "date": "2026-12-07",
+      "end_time": "16:00",
+      "expected_size": 15,
+      "min_capacity": 0,
+      "name": "程式設計讀書會",
+      "required_equipment": [],
+      "room_id": "R101",
+      "start_time": "15:10",
+      "status": "active"
+    },
+    {
+      "activity_id": "A002",
+      "activity_type": "study",
+      "date": "2026-12-14",
+      "end_time": "16:00",
+      "expected_size": 15,
+      "min_capacity": 0,
+      "name": "程式設計讀書會(下週)",
+      "required_equipment": [],
+      "room_id": "R101",
+      "start_time": "15:10",
+      "status": "active"
+    },
+    {
+      "activity_id": "A003",
+      "activity_type": "talk",
+      "date": "2026-12-08",
+      "end_time": "15:00",
+      "expected_size": 50,
+      "min_capacity": 40,
+      "name": "專題演講",
+      "required_equipment": [
+        "projector"
+      ],
+      "room_id": "R104",
+      "start_time": "13:10",
+      "status": "active"
+    },
+    {
+      "activity_id": "A004",
+      "activity_type": "workshop",
+      "date": "2026-12-09",
+      "end_time": "17:00",
+      "expected_size": 30,
+      "min_capacity": 0,
+      "name": "程式設計工作坊",
+      "required_equipment": [
+        "computer"
+      ],
+      "room_id": "R105",
+      "start_time": "14:10",
+      "status": "active"
+    },
+    {
+      "activity_id": "A005",
+      "activity_type": "talk",
+      "date": "2026-12-10",
+      "end_time": "13:00",
+      "expected_size": 10,
+      "min_capacity": 0,
+      "name": "午休分享會",
+      "required_equipment": [],
+      "room_id": "R102",
+      "start_time": "12:10",
+      "status": "active"
+    },
+    {
+      "activity_id": "A006",
+      "activity_type": "club",
+      "date": "2026-12-11",
+      "end_time": "17:00",
+      "expected_size": 80,
+      "min_capacity": 60,
+      "name": "社團迎新",
+      "required_equipment": [
+        "projector"
+      ],
+      "room_id": "R105",
+      "start_time": "15:10",
+      "status": "active"
+    },
+    {
+      "activity_id": "A007",
+      "activity_type": "study",
+      "date": "2026-12-07",
+      "end_time": "15:00",
+      "expected_size": 3,
+      "min_capacity": 0,
+      "name": "小組討論",
+      "required_equipment": [],
+      "room_id": "R102",
+      "start_time": "14:10",
+      "status": "active"
+    },
+    {
+      "activity_id": "A008",
+      "activity_type": "study",
+      "date": "2026-12-08",
+      "end_time": "16:00",
+      "expected_size": 20,
+      "min_capacity": 0,
+      "name": "資料庫讀書會",
+      "required_equipment": [],
+      "room_id": "R102",
+      "start_time": "15:10",
+      "status": "active"
+    },
+    {
+      "activity_id": "A009",
+      "activity_type": "study",
+      "date": "2026-12-09",
+      "end_time": "14:00",
+      "expected_size": 12,
+      "min_capacity": 0,
+      "name": "已取消的讀書會",
+      "required_equipment": [],
+      "room_id": null,
+      "start_time": "13:10",
+      "status": "cancelled"
+    },
+    {
+      "activity_id": "A010",
+      "activity_type": "talk",
+      "date": "2026-12-10",
+      "end_time": "17:00",
+      "expected_size": 40,
+      "min_capacity": 0,
+      "name": "期中經驗分享",
+      "required_equipment": [
+        "projector"
+      ],
+      "room_id": "R103",
+      "start_time": "15:10",
+      "status": "active"
+    }
+  ],
+  "version": 1
+}

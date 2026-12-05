@@ -1,0 +1,333 @@
+{
+  "records": [
+    {
+      "capacity": 20,
+      "category": "required",
+      "course_id": "1150001",
+      "credits": 1,
+      "name": "課程1",
+      "room_id": "R101",
+      "slots": [
+        {
+          "day": 1,
+          "period": "1"
+        }
+      ],
+      "status": "active",
+      "teacher": "教師0"
+    },
+    {
+      "capacity": 30,
+      "category": "elective",
+      "course_id": "1150002",
+      "credits": 2,
+      "name": "課程2",
+      "room_id": "R102",
+      "slots": [
+        {
+          "day": 2,
+          "period": "1"
+        }
+      ],
+      "status": "active",
+      "teacher": "教師1"
+    },
+    {
+      "capacity": 30,
+      "category": "elective",
+      "course_id": "1150003",
+      "credits": 3,
+      "name": "課程3",
+      "room_id": "R103",
+      "slots": [
+        {
+          "day": 3,
+          "period": "1"
+        }
+      ],
+      "status": "active",
+      "teacher": "教師2"
+    },
+    {
+      "capacity": 30,
+      "category": "elective",
+      "course_id": "1150004",
+      "credits": 1,
+      "name": "課程4",
+      "room_id": "R104",
+      "slots": [
+        {
+          "day": 4,
+          "period": "1"
+        },
+        {
+          "day": 4,
+          "period": "c"
+        },
+        {
+          "day": 5,
+          "period": "9"
+        }
+      ],
+      "status": "active",
+      "teacher": "教師3"
+    },
+    {
+      "capacity": 30,
+      "category": "required",
+      "course_id": "1150005",
+      "credits": 2,
+      "name": "課程5",
+      "room_id": "R105",
+      "slots": [
+        {
+          "day": 5,
+          "period": "1"
+        }
+      ],
+      "status": "active",
+      "teacher": "教師4"
+    },
+    {
+      "capacity": 20,
+      "category": "elective",
+      "course_id": "1150006",
+      "credits": 3,
+      "name": "課程6",
+      "room_id": "R101",
+      "slots": [
+        {
+          "day": 1,
+          "period": "2"
+        }
+      ],
+      "status": "active",
+      "teacher": "教師5"
+    },
+    {
+      "capacity": 30,
+      "category": "elective",
+      "course_id": "1150007",
+      "credits": 1,
+      "name": "課程7",
+      "room_id": "R102",
+      "slots": [
+        {
+          "day": 1,
+          "period": "1"
+        }
+      ],
+      "status": "active",
+      "teacher": "教師0"
+    },
+    {
+      "capacity": 2,
+      "category": "elective",
+      "course_id": "1150008",
+      "credits": 2,
+      "name": "課程8",
+      "room_id": "R103",
+      "slots": [
+        {
+          "day": 3,
+          "period": "2"
+        }
+      ],
+      "status": "active",
+      "teacher": "教師1"
+    },
+    {
+      "capacity": 30,
+      "category": "required",
+      "course_id": "1150009",
+      "credits": 3,
+      "name": "課程9",
+      "room_id": "R104",
+      "slots": [
+        {
+          "day": 4,
+          "period": "2"
+        }
+      ],
+      "status": "active",
+      "teacher": "教師2"
+    },
+    {
+      "capacity": 30,
+      "category": "elective",
+      "course_id": "1150010",
+      "credits": 1,
+      "name": "課程10",
+      "room_id": "R105",
+      "slots": [
+        {
+          "day": 5,
+          "period": "2"
+        }
+      ],
+      "status": "active",
+      "teacher": "教師3"
+    },
+    {
+      "capacity": 20,
+      "category": "elective",
+      "course_id": "1150011",
+      "credits": 2,
+      "name": "課程11",
+      "room_id": "R101",
+      "slots": [
+        {
+          "day": 1,
+          "period": "3"
+        }
+      ],
+      "status": "active",
+      "teacher": "教師4"
+    },
+    {
+      "capacity": 30,
+      "category": "elective",
+      "course_id": "1150012",
+      "credits": 3,
+      "name": "課程12",
+      "room_id": "R102",
+      "slots": [
+        {
+          "day": 2,
+          "period": "3"
+        }
+      ],
+      "status": "active",
+      "teacher": "教師5"
+    },
+    {
+      "capacity": 30,
+      "category": "required",
+      "course_id": "1150013",
+      "credits": 1,
+      "name": "課程13",
+      "room_id": "R103",
+      "slots": [
+        {
+          "day": 3,
+          "period": "3"
+        }
+      ],
+      "status": "active",
+      "teacher": "教師0"
+    },
+    {
+      "capacity": 30,
+      "category": "elective",
+      "course_id": "1150014",
+      "credits": 2,
+      "name": "課程14",
+      "room_id": "R104",
+      "slots": [
+        {
+          "day": 4,
+          "period": "3"
+        }
+      ],
+      "status": "active",
+      "teacher": "教師1"
+    },
+    {
+      "capacity": 30,
+      "category": "elective",
+      "course_id": "1150015",
+      "credits": 3,
+      "name": "課程15",
+      "room_id": "R105",
+      "slots": [
+        {
+          "day": 5,
+          "period": "3"
+        }
+      ],
+      "status": "active",
+      "teacher": "教師2"
+    },
+    {
+      "capacity": 20,
+      "category": "elective",
+      "course_id": "1150016",
+      "credits": 1,
+      "name": "課程16",
+      "room_id": "R101",
+      "slots": [
+        {
+          "day": 1,
+          "period": "4"
+        }
+      ],
+      "status": "active",
+      "teacher": "教師3"
+    },
+    {
+      "capacity": 30,
+      "category": "required",
+      "course_id": "1150017",
+      "credits": 2,
+      "name": "課程17",
+      "room_id": "R102",
+      "slots": [
+        {
+          "day": 2,
+          "period": "4"
+        }
+      ],
+      "status": "active",
+      "teacher": "教師4"
+    },
+    {
+      "capacity": 30,
+      "category": "elective",
+      "course_id": "1150018",
+      "credits": 3,
+      "name": "課程18",
+      "room_id": "R103",
+      "slots": [
+        {
+          "day": 3,
+          "period": "4"
+        }
+      ],
+      "status": "active",
+      "teacher": "教師5"
+    },
+    {
+      "capacity": 30,
+      "category": "elective",
+      "course_id": "1150019",
+      "credits": 1,
+      "name": "課程19",
+      "room_id": "R104",
+      "slots": [
+        {
+          "day": 4,
+          "period": "4"
+        }
+      ],
+      "status": "active",
+      "teacher": "教師0"
+    },
+    {
+      "capacity": 30,
+      "category": "elective",
+      "course_id": "1150020",
+      "credits": 2,
+      "name": "課程20",
+      "room_id": "R105",
+      "slots": [
+        {
+          "day": 5,
+          "period": "4"
+        }
+      ],
+      "status": "cancelled",
+      "teacher": "教師1"
+    }
+  ],
+  "version": 1
+}

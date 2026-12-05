@@ -1,0 +1,20 @@
+{
+  "records": [
+    {
+      "activity_id": "A001",
+      "activity_type": "study",
+      "date": "2026-10-15",
+      "end_time": "16:00",
+      "expected_size": 20,
+      "min_capacity": 0,
+      "name": "程式設計讀書會",
+      "required_equipment": [
+        "projector"
+      ],
+      "room_id": "R101",
+      "start_time": "15:10",
+      "status": "active"
+    }
+  ],
+  "version": 1
+}
