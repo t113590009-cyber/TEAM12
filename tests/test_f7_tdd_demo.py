@@ -1,18 +1,44 @@
 import pytest
 
-
-def score_matches_breakdown(total_score, breakdown):
-    calculated_total = sum(breakdown.values())
-    return total_score == calculated_total
+from src.f1_data import add_student, add_course
+from src.f7_search import score_schedule
 
 
 @pytest.mark.normal
-def test_score_matches_breakdown():
-    breakdown = {
-        "wanted_ratio": 40.0,
-        "preferred_days": 20.0
+def test_score_matches_breakdown(state):
+    student = {
+        "student_id": "115590001",
+        "name": "Test Student",
+        "department": "Computer Science"
     }
 
-    total_score = 60.0
+    course = {
+        "course_id": "1150001",
+        "name": "Python",
+        "credits": 3,
+        "category": "elective",
+        "teacher": "Teacher A",
+        "capacity": 30,
+        "room_id": "R101",
+        "slots": [{"day": 2, "period": "2"}]
+    }
 
-    assert score_matches_breakdown(total_score, breakdown) is True
+    assert add_student(state, student)["ok"] is True
+    assert add_course(state, course)["ok"] is True
+
+    result = score_schedule(
+        state,
+        "115590001",
+        ["1150001"],
+        {}
+    )
+
+    assert result["ok"] is True
+    assert result["errors"] == []
+
+    data = result["data"]
+
+    total_score = data["total_score"]
+    breakdown_total = sum(data["breakdown"].values())
+
+    assert total_score == pytest.approx(breakdown_total)

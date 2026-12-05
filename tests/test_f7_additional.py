@@ -9,22 +9,31 @@ def test_multiple_invalid_inputs(state):
         state,
         123,
         [456, "COURSE_MISSING"],
-        None,
+        "invalid",
         weights={"school_days": "high"}
     )
 
     assert result["ok"] is False
     assert result["data"] is None
 
-    codes = [e["code"] for e in result["errors"]]
+    errors = result["errors"]
 
-    assert codes == [
+    assert [e["code"] for e in errors] == [
         "INVALID_FIELD",
         "INVALID_FIELD",
         "NOT_FOUND",
         "INVALID_FIELD",
         "INVALID_FIELD"
     ]
+
+    assert errors[0]["detail"]["field"] == "student_id"
+    assert errors[1]["detail"]["field"] == "course_ids"
+    assert errors[2]["detail"] == {
+        "kind": "course",
+        "course_id": "COURSE_MISSING"
+    }
+    assert errors[3]["detail"]["field"] == "criteria"
+    assert errors[4]["detail"]["field"] == "weights"
 
 
 @pytest.mark.normal
@@ -79,8 +88,8 @@ def test_custom_weights_full_preference(state):
     data = result["data"]
 
     assert data["metrics"]["wanted_count"] == 1
-    assert data["metrics"]["preferred_slot_ratio"] == 1.0
-    assert data["total_score"] == 60.0
+    assert data["metrics"]["preferred_slot_ratio"] == pytest.approx(1.0)
+    assert data["total_score"] == pytest.approx(60.0)
 
 
 @pytest.mark.boundary
@@ -129,6 +138,13 @@ def test_negative_travel_time(state):
         travel_time_fn=bad_travel
     )
 
-    assert result["ok"] is True
-    assert result["data"]["metrics"]["total_travel_minutes"] == 0.0
-    assert result["data"]["breakdown"]["travel_penalty"] == 0.0
+    assert result["ok"] is False
+    assert result["data"] is None
+    assert len(result["errors"]) == 1
+
+    error = result["errors"][0]
+
+    assert error["code"] == "INVALID_TRAVEL_TIME"
+    assert error["detail"]["from_building"] == "一教"
+    assert error["detail"]["to_building"] == "二教"
+    assert error["detail"]["value"] == -10
