@@ -1,11 +1,15 @@
 # 選課與課表規劃系統（TEAM12）
 
-計算機程式設計團體作業。以 Python 開發的命令列選課與課表規劃系統，目前為期中系統 v1.0（F1～F6）。
+計算機程式設計團體作業。以 Python 開發的命令列選課與課表規劃系統，目前 F1～F6 已完成並接上選單，F7 多條件最佳課表搜尋開發中（系統 v1.1）。
+
+> v1.1：F6 已接上 main.py，啟動時自動載入、離開時自動存檔。
 
 ## 環境需求
 
 - Python 3.10 以上
 - pytest（只使用 Python 標準函式庫與 pytest）
+
+> Windows 若 `python` 指令無法使用，請將本文所有 `python` 改為 `py`（例如 `py -m pytest`）。
 
 安裝 pytest：
 
@@ -21,9 +25,9 @@ python -m pip install pytest
 python main.py
 ```
 
-F6 接上後才會支援啟動時載入資料與離開時自動存檔。
+啟動時會從 `data/` 載入資料，缺檔或壞資料會顯示提示，但程式不中止；離開時會自動存檔。
 
-> Windows 若 `python` 指令無法使用，可改用 `py main.py`。
+第一次執行若沒有 `data/`，會以空資料啟動，可用選單的「載入示範資料（暫時）」放入示範資料。
 
 ## 如何執行測試
 
@@ -39,6 +43,18 @@ python -m pytest -m boundary
 python -m pytest -m error
 ```
 
+## 功能完成表
+
+| 功能 | 說明 | 狀態 |
+| :--- | :--- | :--- |
+| F1 | 課程、學生、教室資料管理 | 完成 |
+| F2 | 選課檢查、加選、退選 | 完成 |
+| F3 | 個人課表與空閒時段 | 完成 |
+| F4 | 活動與教室配置、報名 | 完成 |
+| F5 | 課程篩選與條件矛盾檢查 | 完成 |
+| F6 | 儲存與載入 | 完成（已接上 main.py） |
+| F7 | 多條件最佳課表搜尋 | 開發中（選單入口已預留） |
+
 ## 專案目錄
 
 ```
@@ -48,7 +64,8 @@ TEAM12/
 │  ├─ common/         # 時段工具、check_room_conflict、回傳結構、State、驗證函式
 │  ├─ f1_data.py      # F1 課程、學生、教室資料管理
 │  ├─ f2_enrollment.py# F2 選課檢查
-│  ├─ f3_schedule.py  # F3 個人課表與空閒時段
+│  ├─ f3_schedule.py  # F3 課表項目新增、移除、查詢
+│  ├─ schedule.py     # F3 課表建立與空閒時段（main.py 使用）
 │  ├─ f4_activity.py  # F4 活動與教室配置
 │  ├─ f5_filter.py    # F5 課程篩選
 │  └─ f6_storage.py   # F6 儲存與載入
