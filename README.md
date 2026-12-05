@@ -64,8 +64,7 @@ TEAM12/
 │  ├─ common/         # 時段工具、check_room_conflict、回傳結構、State、驗證函式
 │  ├─ f1_data.py      # F1 課程、學生、教室資料管理
 │  ├─ f2_enrollment.py# F2 選課檢查
-│  ├─ f3_schedule.py  # F3 課表項目新增、移除、查詢
-│  ├─ schedule.py     # F3 課表建立與空閒時段（main.py 使用）
+│  ├─ f3_schedule.py  # F3 個人課表建立與連續空堂查詢
 │  ├─ f4_activity.py  # F4 活動與教室配置
 │  ├─ f5_filter.py    # F5 課程篩選
 │  └─ f6_storage.py   # F6 儲存與載入

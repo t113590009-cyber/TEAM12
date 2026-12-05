@@ -13,8 +13,7 @@ from src.f4_activity import (
 )
 from src.f5_filter import filter_courses
 from src.f6_storage import load_all, save_all
-# F3 統一檔名（D 負責）後，這一行改成 from src.f3_schedule import ...
-from src.schedule import build_schedule, find_free_blocks
+from src.f3_schedule import build_schedule, find_free_blocks
 
 DATA_DIR = "data"
 DAY_NAMES = ("一", "二", "三", "四", "五", "六", "日")
