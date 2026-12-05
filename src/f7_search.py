@@ -65,7 +65,7 @@ def _weights_errors(weights):
     return []
 
 
-def _validate_score_inputs(state, student_id, course_ids, criteria, weights):
+def _validate_score_inputs(state, student_id, course_ids, criteria, weights, travel_time_fn):
     """驗證 score_schedule 傳入參數，一次收集全部錯誤。"""
     errors = []
     if not isinstance(student_id, str):
@@ -78,6 +78,8 @@ def _validate_score_inputs(state, student_id, course_ids, criteria, weights):
     else:
         errors.extend(_criteria_errors(criteria))
     errors.extend(_weights_errors(weights))
+    if travel_time_fn is not None and not callable(travel_time_fn):
+        errors.append(make_error("INVALID_FIELD", "移動時間函式必須可呼叫", {"field": "travel_time_fn"}))
     return errors
 
 
@@ -114,14 +116,19 @@ def _pair_travel_minutes(b_curr, b_next, travel_time_fn, errors):
     """計算相鄰兩堂課換棟移動分鐘數；異常或不可達時記錄錯誤。"""
     if travel_time_fn is None or b_curr == b_next:
         return 0.0
-    val = travel_time_fn(b_curr, b_next)
+    try:
+        val = travel_time_fn(b_curr, b_next)
+    except Exception as exc:
+        errors.append(make_error("INVALID_TRAVEL_TIME", "移動時間函式執行發生例外",
+                                 {"from_building": b_curr, "to_building": b_next, "error": type(exc).__name__}))
+        return 0.0
     if type(val) in (int, float) and math.isinf(val) and val > 0:
         errors.append(make_error("UNREACHABLE_BUILDING", "建築物間路徑不連通",
-                                 {"from_room": b_curr, "to_room": b_next, "value": "inf"}))
+                                 {"from_building": b_curr, "to_building": b_next, "value": "inf"}))
         return 0.0
     if type(val) not in (int, float) or not math.isfinite(val) or val < 0:
         errors.append(make_error("INVALID_TRAVEL_TIME", "移動時間回傳值不合法",
-                                 {"from_room": b_curr, "to_room": b_next, "value": val}))
+                                 {"from_building": b_curr, "to_building": b_next, "value": val}))
         return 0.0
     return float(val)
 
@@ -193,7 +200,7 @@ def score_schedule(state, student_id, course_ids, criteria, weights=None, travel
     Boundary: 空課表回傳 0.0；未傳 travel_time_fn 時移動時間扣分為 0.0；不修改任何輸入物件。
     """
     safe_criteria = {} if criteria is None else criteria
-    errors = _validate_score_inputs(state, student_id, course_ids, safe_criteria, weights)
+    errors = _validate_score_inputs(state, student_id, course_ids, safe_criteria, weights, travel_time_fn)
     if errors:
         return make_result(None, errors)
 

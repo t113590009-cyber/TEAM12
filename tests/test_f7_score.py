@@ -178,6 +178,21 @@ def test_score_schedule_does_not_mutate_inputs(state):
     assert DEFAULT_WEIGHTS == orig_default
 
 
+@pytest.mark.boundary
+def test_score_schedule_ignores_cancelled_enrolled_course(state):
+    """已選但被取消的課程不應納入週課表或 wanted_ratio 計算。"""
+    put_student(state)
+    put_course(state, "1150001", [{"day": 2, "period": "2"}])
+    enroll(state, "115590001", "1150001")
+    cancel_course(state, "1150001")
+
+    res = score_schedule(state, "115590001", [], {"wanted_courses": ["1150001"]})
+    assert res["ok"] is True
+    assert res["data"]["metrics"]["school_days_count"] == 0
+    assert res["data"]["metrics"]["wanted_count"] == 0
+    assert res["data"]["total_score"] == 0.0
+
+
 # ----------------------------------------------------------------------
 # 錯誤案例（Error）
 # ----------------------------------------------------------------------
@@ -256,8 +271,20 @@ def test_score_schedule_weights_unknown_key_and_nonfinite(state):
 
 
 @pytest.mark.error
+def test_score_schedule_non_callable_travel_time_fn(state):
+    """travel_time_fn 非可呼叫物件時回報 INVALID_FIELD。"""
+    put_student(state)
+    for bad_fn in (5, "walk"):
+        res = score_schedule(state, "115590001", [], {}, travel_time_fn=bad_fn)
+        assert res["ok"] is False
+        assert res["data"] is None
+        assert [e["code"] for e in res["errors"]] == ["INVALID_FIELD"]
+        assert res["errors"][0]["detail"] == {"field": "travel_time_fn"}
+
+
+@pytest.mark.error
 def test_score_schedule_travel_time_fn_errors(state):
-    """travel_time_fn 回傳異常值回報 INVALID_TRAVEL_TIME，回傳 inf 回報 UNREACHABLE_BUILDING。"""
+    """travel_time_fn 回傳異常值回報 INVALID_TRAVEL_TIME，回傳 inf 回報 UNREACHABLE_BUILDING，detail 含建築鍵名。"""
     put_student(state)
     put_course(state, "1150001", [{"day": 2, "period": "2"}], room_id="R101")
     put_course(state, "1150002", [{"day": 2, "period": "3"}], room_id="R102")
@@ -269,6 +296,9 @@ def test_score_schedule_travel_time_fn_errors(state):
         )
         assert res["ok"] is False
         assert [e["code"] for e in res["errors"]] == ["INVALID_TRAVEL_TIME"]
+        detail = res["errors"][0]["detail"]
+        assert detail["from_building"] == "一教"
+        assert detail["to_building"] == "二教"
 
     res_inf = score_schedule(
         state, "115590001", ["1150001", "1150002"], {},
@@ -276,6 +306,31 @@ def test_score_schedule_travel_time_fn_errors(state):
     )
     assert res_inf["ok"] is False
     assert [e["code"] for e in res_inf["errors"]] == ["UNREACHABLE_BUILDING"]
+    detail_inf = res_inf["errors"][0]["detail"]
+    assert detail_inf["from_building"] == "一教"
+    assert detail_inf["to_building"] == "二教"
+
+
+@pytest.mark.error
+def test_score_schedule_travel_time_fn_raises_exception(state):
+    """travel_time_fn 內部拋出例外時攔截並轉為 INVALID_TRAVEL_TIME。"""
+    put_student(state)
+    put_course(state, "1150001", [{"day": 2, "period": "2"}], room_id="R101")
+    put_course(state, "1150002", [{"day": 2, "period": "3"}], room_id="R102")
+
+    def broken_travel(b1, b2):
+        return 1 / 0
+
+    res = score_schedule(
+        state, "115590001", ["1150001", "1150002"], {},
+        travel_time_fn=broken_travel,
+    )
+    assert res["ok"] is False
+    assert res["data"] is None
+    assert [e["code"] for e in res["errors"]] == ["INVALID_TRAVEL_TIME"]
+    detail = res["errors"][0]["detail"]
+    assert detail["from_building"] == "一教"
+    assert detail["to_building"] == "二教"
 
 
 @pytest.mark.error
@@ -289,18 +344,3 @@ def test_score_schedule_conflict_courses_reports_student_conflict(state):
     assert res["ok"] is False
     assert res["data"] is None
     assert [e["code"] for e in res["errors"]] == ["STUDENT_CONFLICT"]
-
-
-@pytest.mark.boundary
-def test_score_schedule_ignores_cancelled_enrolled_course(state):
-    """已選但被取消的課程不應納入週課表或 wanted_ratio 計算。"""
-    put_student(state)
-    put_course(state, "1150001", [{"day": 2, "period": "2"}])
-    enroll(state, "115590001", "1150001")
-    cancel_course(state, "1150001")
-
-    res = score_schedule(state, "115590001", [], {"wanted_courses": ["1150001"]})
-    assert res["ok"] is True
-    assert res["data"]["metrics"]["school_days_count"] == 0
-    assert res["data"]["metrics"]["wanted_count"] == 0
-    assert res["data"]["total_score"] == 0.0
