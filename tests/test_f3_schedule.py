@@ -35,6 +35,13 @@ def test_build_schedule_unknown_student_returns_not_found(state):
     assert result["errors"][0]["code"] == "NOT_FOUND"
 
 
+def test_build_schedule_unhashable_student_id_returns_not_found(state):
+    result = build_schedule(state, ["115590001"])
+    assert result["ok"] is False
+    assert result["data"] is None
+    assert result["errors"][0]["code"] == "NOT_FOUND"
+
+
 def test_build_schedule_creates_week_grid_and_places_enrolled_course(state):
     _add_student(state)
     _add_course(state, slots=[{"day": 1, "period": "1"},
@@ -79,6 +86,23 @@ def test_find_free_blocks_finds_contiguous_periods_in_scope(state):
     assert result["ok"] is True
     assert result["data"] == [{
         "day": 1, "start_period": "3", "end_period": "4", "length": 2
+    }]
+
+
+def test_find_free_blocks_supports_main_menu_scope_keys(state):
+    _add_student(state)
+    _add_course(state, slots=[{"day": 2, "period": "1"},
+                              {"day": 2, "period": "2"}])
+    state.enrollments.add(("115590001", "1150001"))
+
+    result = find_free_blocks(
+        state, "115590001",
+        {"days": [2], "from_period": "3", "to_period": "4"}, min_len=2
+    )
+
+    assert result["ok"] is True
+    assert result["data"] == [{
+        "day": 2, "start_period": "3", "end_period": "4", "length": 2
     }]
 
 

@@ -12,6 +12,13 @@ def _not_found(student_id):
     })
 
 
+def _has_student(state, student_id):
+    try:
+        return student_id in state.students
+    except TypeError:
+        return False
+
+
 def _put(grid, day, period, item, errors):
     """將一個時段放入矩陣；重複占用時保留原項目並記錄錯誤。"""
     index = period_index(period)
@@ -36,7 +43,7 @@ def build_schedule(state, student_id):
     課程只取已選且有效的課；活動只取已報名且未取消的活動。
     回傳 {ok, data={grid, stats}, errors}。
     """
-    if student_id not in state.students:
+    if not _has_student(state, student_id):
         return make_result(None, [_not_found(student_id)])
 
     grid = [[None for _ in range(12)] for _ in range(7)]
@@ -76,37 +83,56 @@ def build_schedule(state, student_id):
 
 
 def _scope_days(scope):
-    """解析搜尋日範圍；scope 可省略或用 day / start_day、end_day。"""
+    """解析搜尋日範圍；回傳符合條件的星期（排序後的 int 串列）。"""
     if scope is None:
-        return 1, 7
+        return list(range(1, 8))
     if not isinstance(scope, dict):
         return None
-    start = scope.get("day", scope.get("start_day", 1))
-    end = scope.get("day", scope.get("end_day", 7))
+    if "days" in scope:
+        days = scope["days"]
+        if (not isinstance(days, (list, tuple)) or not days
+                or any(type(d) is not int or not 1 <= d <= 7 for d in days)):
+            return None
+        return sorted(set(days))
+    if "day" in scope:
+        day = scope["day"]
+        if type(day) is not int or not 1 <= day <= 7:
+            return None
+        return [day]
+    start = scope.get("start_day", 1)
+    end = scope.get("end_day", 7)
     if (type(start) is not int or type(end) is not int
             or not 1 <= start <= end <= 7):
         return None
-    return start, end
+    return list(range(start, end + 1))
 
 
 def _scope_periods(scope):
     """解析每日搜尋節次範圍；預設搜尋全天 12 節。"""
-    start = scope.get("start_period", "1") if isinstance(scope, dict) else "1"
-    end = scope.get("end_period", "c") if isinstance(scope, dict) else "c"
+    if not isinstance(scope, dict):
+        start, end = "1", "c"
+    else:
+        start = scope.get("start_period", scope.get("from_period", "1"))
+        end = scope.get("end_period", scope.get("to_period", "c"))
     first, last = period_index(start), period_index(end)
     if first is None or last is None or first > last:
         return None
     return first, last
 
 
+def _period_label(period_number):
+    return str(period_number) if period_number <= 9 else "abc"[period_number - 10]
+
+
 def find_free_blocks(state, student_id, scope=None, min_len=1):
     """找出指定日／節次範圍內至少 min_len 節的連續空堂。
 
-    scope 可為 None、{"day": 2}、{"start_day": 1, "end_day": 5}，
+    scope 可為 None、{"day": 2}、{"start_day": 1, "end_day": 5}、
+    {"days": [2], "from_period": "3", "to_period": "4"}，
     並可加上 start_period / end_period 限定每日搜尋範圍。
     data 為區段清單，每筆含 day、start_period、end_period、length。
     """
-    if student_id not in state.students:
+    if not _has_student(state, student_id):
         return make_result(None, [_not_found(student_id)])
     if type(min_len) is not int or min_len < 1:
         return make_result(None, [make_error("INVALID_FIELD", "min_len 必須是正整數", {
@@ -127,10 +153,9 @@ def find_free_blocks(state, student_id, scope=None, min_len=1):
     if not schedule["ok"]:
         return schedule
     grid = schedule["data"]["grid"]
-    start_day, end_day = days
     first_period, last_period = periods
     blocks = []
-    for day in range(start_day, end_day + 1):
+    for day in days:
         run_start = None
         for period_number in range(first_period, last_period + 2):
             is_free = (period_number <= last_period
@@ -142,8 +167,8 @@ def find_free_blocks(state, student_id, scope=None, min_len=1):
                 if length >= min_len:
                     blocks.append({
                         "day": day,
-                        "start_period": str(run_start) if run_start <= 9 else "abc"[run_start - 10],
-                        "end_period": str(period_number - 1) if period_number - 1 <= 9 else "abc"[period_number - 11],
+                        "start_period": _period_label(run_start),
+                        "end_period": _period_label(period_number - 1),
                         "length": length,
                     })
                 run_start = None
