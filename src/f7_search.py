@@ -7,13 +7,11 @@ from src.common.result import make_error, make_ok, make_result
 from src.f1_data import get_student_courses
 
 DEFAULT_WEIGHTS = {
-    "wanted_ratio": 30.0,
-    "preferred_days": 15.0,
-    "school_days": -10.0,
-    "free_gaps": -5.0,
-    "early_morning": -8.0,
-    "compactness": 3.0,
-    "travel_penalty": -0.5,
+    "wanted_courses": 40.0,
+    "compactness": 25.0,
+    "preferred_days": 25.0,
+    "total_credits": 10.0,
+    "travel_time": 0.0,
 }
 
 
@@ -161,12 +159,13 @@ def _daily_metrics(slots, travel_time_fn):
         adjacent_pairs += pairs
         travel_minutes += minutes
 
-    early_morning = sum(1 for _, p_idx, _ in slots if p_idx == 1)
-    return (len(by_day), free_gaps, early_morning, adjacent_pairs, travel_minutes), errors
+    max_pairs = len(slots) - len(by_day)
+    compact_ratio = (adjacent_pairs / max_pairs) if max_pairs > 0 else (1.0 if slots else 0.0)
+    return (len(by_day), free_gaps, adjacent_pairs, compact_ratio, travel_minutes), errors
 
 
-def _preference_ratios(all_course_ids, slots, criteria):
-    """計算偏好課程命中數、總數、命中比例與偏好星期時段比例。"""
+def _preference_and_credit_ratios(state, student_id, all_course_ids, slots, criteria):
+    """計算偏好課程、偏好星期與總學分正規化比例（0.0~1.0）。"""
     wanted = set(criteria.get("wanted_courses", []))
     wanted_total = len(wanted)
     wanted_count = len(wanted & set(all_course_ids))
@@ -177,15 +176,19 @@ def _preference_ratios(all_course_ids, slots, criteria):
         sum(1 for day, _, _ in slots if day in preferred_days) / len(slots)
         if preferred_days and slots else 0.0
     )
-    return wanted_count, wanted_total, wanted_ratio, pref_ratio
+
+    total_credits = sum(state.courses[cid].get("credits", 0) for cid in all_course_ids)
+    credit_limit = state.students[student_id].get("credit_limit", 24)
+    credit_ratio = min(total_credits / credit_limit, 1.0) if credit_limit > 0 else 0.0
+    return (wanted_count, wanted_total, wanted_ratio, pref_ratio, total_credits, credit_ratio)
 
 
 def _build_score_output(metrics, raw_factors, weights):
     """依權重組裝 breakdown、metrics 與 total_score。"""
     active_weights = {**DEFAULT_WEIGHTS, **(weights or {})}
-    breakdown = {key: value * active_weights[key] + 0.0 for key, value in raw_factors.items()}
+    breakdown = {key: round(value * active_weights[key], 4) + 0.0 for key, value in raw_factors.items()}
     return make_ok({
-        "total_score": sum(breakdown.values()) + 0.0,
+        "total_score": round(sum(breakdown.values()), 4) + 0.0,
         "breakdown": breakdown,
         "metrics": metrics,
     })
@@ -195,9 +198,9 @@ def score_schedule(state, student_id, course_ids, criteria, weights=None, travel
     """計算一組課表的偏好評分與明細。
 
     Input: state、學號、待評估課號清單、criteria 偏好條件、自訂權重 dict、移動時間函式。
-    Process: 驗證輸入 -> 檢查衝堂 -> 合併已選有效課程並去重 -> 計算指標與加權總分。
+    Process: 驗證輸入 -> 檢查衝堂 -> 合併已選有效課程並去重 -> 計算正規化指標與加權總分。
     Output: {ok, data={total_score, breakdown, metrics}, errors}。
-    Boundary: 空課表回傳 0.0；未傳 travel_time_fn 時移動時間扣分為 0.0；不修改任何輸入物件。
+    Boundary: 空課表回傳 0.0；未傳 travel_time_fn 或權重為 0 時移動時間不計分；不修改任何輸入物件。
     """
     safe_criteria = {} if criteria is None else criteria
     errors = _validate_score_inputs(state, student_id, course_ids, safe_criteria, weights, travel_time_fn)
@@ -210,21 +213,31 @@ def score_schedule(state, student_id, course_ids, criteria, weights=None, travel
         return make_result(None, conflict_errors)
 
     slots = _collect_slots(state, all_course_ids)
-    wanted_count, wanted_total, wanted_ratio, pref_ratio = _preference_ratios(all_course_ids, slots, safe_criteria)
-    (school_days, free_gaps, early_morning, adjacent_pairs, travel_minutes), travel_errors = _daily_metrics(slots, travel_time_fn)
+    wanted_count, wanted_total, wanted_ratio, pref_ratio, total_credits, credit_ratio = (
+        _preference_and_credit_ratios(state, student_id, all_course_ids, slots, safe_criteria)
+    )
+    (school_days, free_gaps, adjacent_pairs, compact_ratio, travel_minutes), travel_errors = (
+        _daily_metrics(slots, travel_time_fn)
+    )
     if travel_errors:
         return make_result(None, travel_errors)
 
     raw_factors = {
-        "wanted_ratio": wanted_ratio, "preferred_days": pref_ratio,
-        "school_days": school_days, "free_gaps": free_gaps,
-        "early_morning": early_morning, "compactness": adjacent_pairs,
-        "travel_penalty": travel_minutes,
+        "wanted_courses": wanted_ratio,
+        "compactness": compact_ratio,
+        "preferred_days": pref_ratio,
+        "total_credits": credit_ratio,
+        "travel_time": travel_minutes,
     }
     metrics = {
-        "wanted_count": wanted_count, "wanted_total": wanted_total,
-        "preferred_slot_ratio": pref_ratio, "school_days_count": school_days,
-        "free_gaps_count": free_gaps, "early_morning_count": early_morning,
-        "adjacent_pairs_count": adjacent_pairs, "total_travel_minutes": travel_minutes,
+        "wanted_count": wanted_count,
+        "wanted_total": wanted_total,
+        "compactness_ratio": round(compact_ratio, 4),
+        "preferred_slot_ratio": round(pref_ratio, 4),
+        "total_credits": total_credits,
+        "school_days_count": school_days,
+        "free_gaps_count": free_gaps,
+        "adjacent_pairs_count": adjacent_pairs,
+        "total_travel_minutes": travel_minutes,
     }
     return _build_score_output(metrics, raw_factors, weights)
