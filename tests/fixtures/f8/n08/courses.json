@@ -1,0 +1,169 @@
+{
+  "records": [
+    {
+      "capacity": 30,
+      "category": "elective",
+      "course_id": "1150001",
+      "credits": 3,
+      "name": "F8課程01",
+      "room_id": "R104",
+      "slots": [
+        {
+          "day": 3,
+          "period": "8"
+        },
+        {
+          "day": 3,
+          "period": "9"
+        },
+        {
+          "day": 3,
+          "period": "a"
+        }
+      ],
+      "status": "active",
+      "teacher": "教師0"
+    },
+    {
+      "capacity": 30,
+      "category": "elective",
+      "course_id": "1150002",
+      "credits": 1,
+      "name": "F8課程02",
+      "room_id": "R103",
+      "slots": [
+        {
+          "day": 2,
+          "period": "7"
+        }
+      ],
+      "status": "active",
+      "teacher": "教師1"
+    },
+    {
+      "capacity": 30,
+      "category": "elective",
+      "course_id": "1150003",
+      "credits": 2,
+      "name": "F8課程03",
+      "room_id": "R105",
+      "slots": [
+        {
+          "day": 1,
+          "period": "6"
+        },
+        {
+          "day": 1,
+          "period": "7"
+        }
+      ],
+      "status": "active",
+      "teacher": "教師2"
+    },
+    {
+      "capacity": 30,
+      "category": "elective",
+      "course_id": "1150004",
+      "credits": 3,
+      "name": "F8課程04",
+      "room_id": "R104",
+      "slots": [
+        {
+          "day": 2,
+          "period": "3"
+        },
+        {
+          "day": 2,
+          "period": "4"
+        },
+        {
+          "day": 2,
+          "period": "5"
+        }
+      ],
+      "status": "active",
+      "teacher": "教師3"
+    },
+    {
+      "capacity": 30,
+      "category": "elective",
+      "course_id": "1150005",
+      "credits": 3,
+      "name": "F8課程05",
+      "room_id": "R105",
+      "slots": [
+        {
+          "day": 5,
+          "period": "1"
+        },
+        {
+          "day": 5,
+          "period": "2"
+        },
+        {
+          "day": 5,
+          "period": "3"
+        }
+      ],
+      "status": "active",
+      "teacher": "教師4"
+    },
+    {
+      "capacity": 30,
+      "category": "elective",
+      "course_id": "1150006",
+      "credits": 3,
+      "name": "F8課程06",
+      "room_id": "R104",
+      "slots": [
+        {
+          "day": 1,
+          "period": "4"
+        },
+        {
+          "day": 1,
+          "period": "5"
+        },
+        {
+          "day": 1,
+          "period": "6"
+        }
+      ],
+      "status": "active",
+      "teacher": "教師5"
+    },
+    {
+      "capacity": 30,
+      "category": "elective",
+      "course_id": "1150007",
+      "credits": 1,
+      "name": "F8課程07",
+      "room_id": "R104",
+      "slots": [
+        {
+          "day": 3,
+          "period": "7"
+        }
+      ],
+      "status": "active",
+      "teacher": "教師0"
+    },
+    {
+      "capacity": 30,
+      "category": "elective",
+      "course_id": "1150008",
+      "credits": 1,
+      "name": "F8課程08",
+      "room_id": "R104",
+      "slots": [
+        {
+          "day": 4,
+          "period": "a"
+        }
+      ],
+      "status": "active",
+      "teacher": "教師1"
+    }
+  ],
+  "version": 1
+}
