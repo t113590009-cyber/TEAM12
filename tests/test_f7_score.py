@@ -29,11 +29,11 @@ def put_course(state, course_id, slots, room_id="R101", credits=3):
 
 @pytest.mark.normal
 def test_score_schedule_default_weights(state):
-    """預設權重下，各項指標、breakdown 與 total_score 計算正確。"""
+    """預設權重（40/25/25/10/0）下，各項指標、breakdown 與 total_score 計算正確。"""
     put_student(state)
-    put_course(state, "1150001", [{"day": 2, "period": "1"}, {"day": 2, "period": "3"}], room_id="R101")
-    put_course(state, "1150002", [{"day": 4, "period": "2"}, {"day": 4, "period": "3"}], room_id="R102")
-    put_course(state, "1150003", [{"day": 5, "period": "5"}], room_id="R101")
+    put_course(state, "1150001", [{"day": 2, "period": "1"}, {"day": 2, "period": "3"}], room_id="R101", credits=3)
+    put_course(state, "1150002", [{"day": 4, "period": "2"}, {"day": 4, "period": "3"}], room_id="R102", credits=3)
+    put_course(state, "1150003", [{"day": 5, "period": "5"}], room_id="R101", credits=3)
     criteria = {
         "student_id": "115590001",
         "wanted_courses": ["1150001", "1150003"],
@@ -47,58 +47,63 @@ def test_score_schedule_default_weights(state):
     assert data["metrics"] == {
         "wanted_count": 1,
         "wanted_total": 2,
+        "compactness_ratio": 0.5,
         "preferred_slot_ratio": 0.5,
+        "total_credits": 6,
         "school_days_count": 2,
         "free_gaps_count": 1,
-        "early_morning_count": 1,
         "adjacent_pairs_count": 1,
         "total_travel_minutes": 0.0,
     }
     assert data["breakdown"] == {
-        "wanted_ratio": 15.0,
-        "preferred_days": 7.5,
-        "school_days": -20.0,
-        "free_gaps": -5.0,
-        "early_morning": -8.0,
-        "compactness": 3.0,
-        "travel_penalty": 0.0,
+        "wanted_courses": 20.0,
+        "compactness": 12.5,
+        "preferred_days": 12.5,
+        "total_credits": 2.5,
+        "travel_time": 0.0,
     }
-    assert data["total_score"] == -7.5
+    assert data["total_score"] == 47.5
 
 
 @pytest.mark.normal
 def test_score_schedule_custom_weights_changes_ranking(state):
-    """調高 school_days 扣分權重時，兩份課表的推薦順序會反轉。"""
+    """調高 compactness 權重時，兩份課表的推薦順序會反轉。"""
     put_student(state)
-    # 課表 A：集中 2 天（週二、四），各 1 空堂、1 早八、1 連堂
-    put_course(state, "1150001", [{"day": 2, "period": "1"}, {"day": 2, "period": "2"}, {"day": 2, "period": "4"}])
-    put_course(state, "1150002", [{"day": 4, "period": "1"}, {"day": 4, "period": "2"}, {"day": 4, "period": "4"}])
-    # 課表 B：分散 3 天（週一、三、五），0 空堂、0 早八、2 連堂
-    put_course(state, "1150003", [{"day": 1, "period": "2"}, {"day": 1, "period": "3"}])
-    put_course(state, "1150004", [{"day": 3, "period": "5"}, {"day": 3, "period": "6"}])
-    put_course(state, "1150005", [{"day": 5, "period": "7"}])
+    # 課表 A：集中 2 天（週二、四），各 1 空堂、1 連堂（compactness = 2/4 = 0.5），6 學分
+    put_course(state, "1150001", [{"day": 2, "period": "1"}, {"day": 2, "period": "2"}, {"day": 2, "period": "4"}], credits=3)
+    put_course(state, "1150002", [{"day": 4, "period": "1"}, {"day": 4, "period": "2"}, {"day": 4, "period": "4"}], credits=3)
+    # 課表 B：分散 3 天（週一、三、五），0 空堂、2 連堂（compactness = 2/2 = 1.0），3 學分
+    put_course(state, "1150003", [{"day": 1, "period": "2"}, {"day": 1, "period": "3"}], credits=1)
+    put_course(state, "1150004", [{"day": 3, "period": "5"}, {"day": 3, "period": "6"}], credits=1)
+    put_course(state, "1150005", [{"day": 5, "period": "7"}], credits=1)
 
     sched_a = ["1150001", "1150002"]
     sched_b = ["1150003", "1150004", "1150005"]
     criteria = {"student_id": "115590001"}
 
+    # 預設權重（compactness=25, total_credits=10）下，B 緊湊度高勝出
     score_a_default = score_schedule(state, "115590001", sched_a, criteria)["data"]["total_score"]
     score_b_default = score_schedule(state, "115590001", sched_b, criteria)["data"]["total_score"]
-    assert score_a_default == -40.0
-    assert score_b_default == -24.0
+    assert score_a_default == 15.0
+    assert score_b_default == 26.25
     assert score_b_default > score_a_default
 
-    custom = {"school_days": -30.0}
+    # 調高 total_credits 權重至 100 時，學分高的 A 反轉勝出
+    custom = {"total_credits": 100.0}
     score_a_custom = score_schedule(state, "115590001", sched_a, criteria, weights=custom)["data"]["total_score"]
     score_b_custom = score_schedule(state, "115590001", sched_b, criteria, weights=custom)["data"]["total_score"]
-    assert score_a_custom == -80.0
-    assert score_b_custom == -84.0
-    assert score_a_custom > score_b_custom
+    assert score_a_custom == 37.5
+    assert score_b_custom == 37.5
+    custom_high = {"total_credits": 120.0}
+    assert (
+        score_schedule(state, "115590001", sched_a, criteria, weights=custom_high)["data"]["total_score"]
+        > score_schedule(state, "115590001", sched_b, criteria, weights=custom_high)["data"]["total_score"]
+    )
 
 
 @pytest.mark.normal
 def test_score_schedule_with_travel_time_fn(state):
-    """傳入 travel_time_fn 時，相鄰換棟會累加步行時間並扣分，同棟不扣分。"""
+    """預設 travel_time 權重為 0 不扣分；傳入自訂負權重時才依步行時間扣分。"""
     put_student(state)
     put_course(state, "1150001", [{"day": 2, "period": "2"}], room_id="R101")  # 一教
     put_course(state, "1150002", [{"day": 2, "period": "3"}], room_id="R102")  # 二教
@@ -107,24 +112,27 @@ def test_score_schedule_with_travel_time_fn(state):
     def fake_travel(b1, b2):
         return 0 if b1 == b2 else 12
 
-    result = score_schedule(
-        state,
-        "115590001",
-        ["1150001", "1150002", "1150003"],
-        {"student_id": "115590001"},
+    result_default = score_schedule(
+        state, "115590001", ["1150001", "1150002", "1150003"], {},
         travel_time_fn=fake_travel,
     )
-    assert result["ok"] is True
-    assert result["data"]["metrics"]["total_travel_minutes"] == 12.0
-    assert result["data"]["breakdown"]["travel_penalty"] == -6.0
+    assert result_default["ok"] is True
+    assert result_default["data"]["metrics"]["total_travel_minutes"] == 12.0
+    assert result_default["data"]["breakdown"]["travel_time"] == 0.0
+
+    result_custom = score_schedule(
+        state, "115590001", ["1150001", "1150002", "1150003"], {},
+        weights={"travel_time": -0.5}, travel_time_fn=fake_travel,
+    )
+    assert result_custom["data"]["breakdown"]["travel_time"] == -6.0
 
 
 @pytest.mark.normal
 def test_score_schedule_merges_enrolled_courses_without_duplicate(state):
     """已選有效課程應納入週課表計算，若 course_ids 重複傳入則去重。"""
     put_student(state)
-    put_course(state, "1150001", [{"day": 2, "period": "2"}])
-    put_course(state, "1150002", [{"day": 2, "period": "3"}])
+    put_course(state, "1150001", [{"day": 2, "period": "2"}], credits=3)
+    put_course(state, "1150002", [{"day": 2, "period": "3"}], credits=3)
     enroll(state, "115590001", "1150001")
 
     result = score_schedule(state, "115590001", ["1150001", "1150002"], {"student_id": "115590001"})
@@ -132,6 +140,7 @@ def test_score_schedule_merges_enrolled_courses_without_duplicate(state):
     assert result["data"]["metrics"]["school_days_count"] == 1
     assert result["data"]["metrics"]["adjacent_pairs_count"] == 1
     assert result["data"]["metrics"]["free_gaps_count"] == 0
+    assert result["data"]["metrics"]["total_credits"] == 6
 
 
 # ----------------------------------------------------------------------
@@ -147,16 +156,17 @@ def test_score_schedule_empty_schedule(state):
     assert result["data"]["total_score"] == 0.0
     assert result["data"]["metrics"]["school_days_count"] == 0
     assert result["data"]["metrics"]["wanted_total"] == 0
+    assert result["data"]["metrics"]["total_credits"] == 0
 
 
 @pytest.mark.boundary
-def test_score_schedule_period_2_is_not_early_morning(state):
-    """第 2 節（09:10）不算早八；單日僅一門課空堂與連堂皆為 0。"""
+def test_score_schedule_single_course_per_day_full_compactness(state):
+    """單日僅一門課時無空堂，compactness_ratio 為 1.0。"""
     put_student(state)
     put_course(state, "1150001", [{"day": 2, "period": "2"}])
     result = score_schedule(state, "115590001", ["1150001"], {"student_id": "115590001"})
     assert result["ok"] is True
-    assert result["data"]["metrics"]["early_morning_count"] == 0
+    assert result["data"]["metrics"]["compactness_ratio"] == 1.0
     assert result["data"]["metrics"]["free_gaps_count"] == 0
     assert result["data"]["metrics"]["adjacent_pairs_count"] == 0
 
@@ -167,7 +177,7 @@ def test_score_schedule_does_not_mutate_inputs(state):
     put_student(state)
     put_course(state, "1150001", [{"day": 2, "period": "2"}])
     criteria = {"student_id": "115590001", "wanted_courses": ["1150001"], "preferred_days": [2]}
-    weights = {"school_days": -20.0}
+    weights = {"compactness": 30.0}
     orig_criteria = copy.deepcopy(criteria)
     orig_weights = copy.deepcopy(weights)
     orig_default = copy.deepcopy(DEFAULT_WEIGHTS)
@@ -180,7 +190,7 @@ def test_score_schedule_does_not_mutate_inputs(state):
 
 @pytest.mark.boundary
 def test_score_schedule_ignores_cancelled_enrolled_course(state):
-    """已選但被取消的課程不應納入週課表或 wanted_ratio 計算。"""
+    """已選但被取消的課程不應納入週課表或 wanted_courses 計算。"""
     put_student(state)
     put_course(state, "1150001", [{"day": 2, "period": "2"}])
     enroll(state, "115590001", "1150001")
@@ -190,6 +200,7 @@ def test_score_schedule_ignores_cancelled_enrolled_course(state):
     assert res["ok"] is True
     assert res["data"]["metrics"]["school_days_count"] == 0
     assert res["data"]["metrics"]["wanted_count"] == 0
+    assert res["data"]["metrics"]["total_credits"] == 0
     assert res["data"]["total_score"] == 0.0
 
 
@@ -232,7 +243,7 @@ def test_score_schedule_invalid_input_types(state):
     assert res1["ok"] is False
     assert [e["code"] for e in res1["errors"]] == ["INVALID_FIELD"]
 
-    res2 = score_schedule(state, "115590001", [], {}, weights={"school_days": True})
+    res2 = score_schedule(state, "115590001", [], {}, weights={"compactness": True})
     assert res2["ok"] is False
     assert [e["code"] for e in res2["errors"]] == ["INVALID_FIELD"]
 
@@ -262,8 +273,8 @@ def test_score_schedule_weights_unknown_key_and_nonfinite(state):
     put_student(state)
     for bad_weights in (
         {"foo": 1},
-        {"school_days": float("nan")},
-        {"school_days": float("inf")},
+        {"compactness": float("nan")},
+        {"compactness": float("inf")},
     ):
         res = score_schedule(state, "115590001", [], {}, weights=bad_weights)
         assert res["ok"] is False
