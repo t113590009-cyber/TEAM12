@@ -228,3 +228,38 @@ def score_schedule(state, student_id, course_ids, criteria, weights=None, travel
         "adjacent_pairs_count": adjacent_pairs, "total_travel_minutes": travel_minutes,
     }
     return _build_score_output(metrics, raw_factors, weights)
+
+def search_schedules(state, criteria, weights=None, travel_time_fn=None,
+                     algorithm="backtrack", time_limit=10.0):
+    """串接 F8 搜尋與 F7 score_schedule，回傳依評分排序的可行課表清單。
+
+    Input: state、criteria（同 F5）、weights、travel_time_fn、algorithm（backtrack/brute_force）、time_limit
+    Process: 呼叫對應 F8 搜尋 -> 無解回 NO_FEASIBLE_SCHEDULE -> 逐一呼叫 score_schedule 評分並排序
+    Output: {ok, data={student_id, schedules}, errors}；依 (-total_score, course_ids) 排序
+    Boundary: algorithm 非法回 INVALID_FIELD；F8 或評分發生錯誤時原樣回傳；不修改輸入物件
+    """
+    from src.f8_search import search_backtrack, search_brute_force
+
+    solvers = {"backtrack": search_backtrack, "brute_force": search_brute_force}
+    if algorithm not in solvers:
+        return make_result(None, [make_error("INVALID_FIELD", "不支援的搜尋演算法", {"field": "algorithm"})])
+    found = solvers[algorithm](state, criteria, time_limit=time_limit)
+    if not found["ok"]:
+        return found
+    solutions = found["data"]["solutions"]
+    if not solutions:
+        return make_result(None, [make_error("NO_FEASIBLE_SCHEDULE", "無可行課表", {"student_id": criteria["student_id"]})])
+    student_id = found["data"]["student_id"]
+    ranked = []
+    for sol in solutions:
+        scored = score_schedule(state, student_id, sol["course_ids"], criteria, weights, travel_time_fn)
+        if not scored["ok"]:
+            return scored
+        ranked.append({
+            "course_ids": sol["course_ids"],
+            "total_credits": sol["total_credits"],
+            "total_score": scored["data"]["total_score"],
+            "breakdown": scored["data"]["breakdown"],
+        })
+    ranked.sort(key=lambda item: (-item["total_score"], item["course_ids"]))
+    return make_ok({"student_id": student_id, "schedules": ranked})
