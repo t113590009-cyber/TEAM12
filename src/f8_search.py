@@ -7,6 +7,7 @@ _try_add、_make_solution，回傳格式相同，可直接比對解集合。
 
 import math
 import time
+import itertools
 
 from src.common.result import make_error, make_ok, make_result
 from src.common.state import State
@@ -164,3 +165,49 @@ def search_backtrack(state, criteria, time_limit=DEFAULT_TIME_LIMIT):
     except _TimeUp:
         return _time_up_result("backtrack", time_limit, searcher.nodes)
     return _finish("backtrack", prep, searcher.solutions, searcher.nodes, searcher.start)
+
+def _evaluate_subset(state, prep, combo):
+    """從頭驗證單一課程子集合是否可行；可行時回傳總學分，否則回傳 None。"""
+    student_id = prep["student_id"]
+    max_credits = prep["max_credits"]
+    work = _work_state(state)
+    credits = prep["base_credits"]
+    for course_id in combo:
+        new_credits = _try_add(work, student_id, course_id, max_credits)
+        if new_credits is None:
+            return None
+        work.enrollments.add((student_id, course_id))
+        credits = new_credits
+    if credits < prep["min_credits"] or credits > max_credits:
+        return None
+    return credits
+
+
+def search_brute_force(state, criteria, time_limit=DEFAULT_TIME_LIMIT):
+    """以窮舉法找出所有可行課表。
+
+    Input: state、criteria（同 F5 filter_courses）、time_limit（秒，None 不設上限）
+    Process: F5 初篩 -> 列舉全部 2^n 個候選子集合 -> 檢查必修與逐門呼叫 F2 驗證
+    Output: {ok, data={student_id, solutions, stats}, errors}；solutions 依 course_ids 排序
+    Boundary: 無可行解時 ok=True、solutions=[]；逾時回 TIME_LIMIT_EXCEEDED 不附部分結果；
+              不修改 state 與 criteria
+    """
+    prep, errors = _prepare(state, criteria, time_limit)
+    if errors:
+        return make_result(None, errors)
+    candidates, required = prep["candidates"], prep["required"]
+    solutions, nodes, start = [], 0, time.perf_counter()
+    try:
+        for size in range(len(candidates) + 1):
+            for combo in itertools.combinations(candidates, size):
+                nodes += 1
+                if time_limit is not None and time.perf_counter() - start >= time_limit:
+                    raise _TimeUp
+                if not required.issubset(combo):
+                    continue
+                credits = _evaluate_subset(state, prep, combo)
+                if credits is not None:
+                    solutions.append(_make_solution(combo, credits))
+    except _TimeUp:
+        return _time_up_result("brute_force", time_limit, nodes)
+    return _finish("brute_force", prep, solutions, nodes, start)

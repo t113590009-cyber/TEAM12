@@ -5,6 +5,7 @@ import math
 from src.common.periods import period_index, slots_overlap
 from src.common.result import make_error, make_ok, make_result
 from src.f1_data import get_student_courses
+from src.f8_search import DEFAULT_TIME_LIMIT, search_backtrack, search_brute_force
 
 DEFAULT_WEIGHTS = {
     "wanted_ratio": 30.0,
@@ -228,3 +229,43 @@ def score_schedule(state, student_id, course_ids, criteria, weights=None, travel
         "adjacent_pairs_count": adjacent_pairs, "total_travel_minutes": travel_minutes,
     }
     return _build_score_output(metrics, raw_factors, weights)
+
+def _rank_solutions(state, student_id, solutions, criteria, weights, travel_time_fn):
+    """對每組可行課表呼叫 score_schedule 評分，依 (-total_score, course_ids) 排序。"""
+    ranked = []
+    for sol in solutions:
+        scored = score_schedule(state, student_id, sol["course_ids"], criteria, weights, travel_time_fn)
+        if not scored["ok"]:
+            return None, scored
+        ranked.append({
+            "course_ids": sol["course_ids"],
+            "total_credits": sol["total_credits"],
+            "total_score": scored["data"]["total_score"],
+            "breakdown": scored["data"]["breakdown"],
+        })
+    ranked.sort(key=lambda item: (-item["total_score"], item["course_ids"]))
+    return ranked, None
+
+def search_schedules(state, criteria, weights=None, travel_time_fn=None,
+                     algorithm="backtrack", time_limit=DEFAULT_TIME_LIMIT):
+    """串接 F8 搜尋與 F7 score_schedule，回傳依評分排序的可行課表清單。
+
+    Input: state、criteria（同 F5）、weights、travel_time_fn、algorithm（backtrack/brute_force）
+    Process: 呼叫對應 F8 搜尋 -> 無解回 NO_FEASIBLE_SCHEDULE -> 逐一呼叫 score_schedule 評分並排
+    Output: {ok, data={student_id, schedules}, errors}；依 (-total_score, course_ids) 排序
+    Boundary: algorithm 非法回 INVALID_FIELD；F8 或評分發生錯誤時原樣回傳；不修改輸入物件
+    """
+    solvers = {"backtrack": search_backtrack, "brute_force": search_brute_force}
+    if algorithm not in solvers:
+        return make_result(None, [make_error("INVALID_FIELD", "不支援的搜尋演算法", {"field": "algorithm"})])
+    found = solvers[algorithm](state, criteria, time_limit=time_limit)
+    if not found["ok"]:
+        return found
+    student_id = found["data"]["student_id"]
+    solutions = found["data"]["solutions"]
+    if not solutions:
+        return make_result(None, [make_error("NO_FEASIBLE_SCHEDULE", "無可行課表", {"student_id": student_id})])
+    ranked, error_result = _rank_solutions(state, student_id, solutions, criteria, weights, travel_time_fn)
+    if error_result is not None:
+        return error_result
+    return make_ok({"student_id": student_id, "schedules": ranked})
