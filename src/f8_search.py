@@ -5,9 +5,9 @@
 _try_add、_make_solution，回傳格式相同，可直接比對解集合。
 """
 
+import itertools
 import math
 import time
-import itertools
 
 from src.common.result import make_error, make_ok, make_result
 from src.common.state import State
@@ -96,6 +96,9 @@ def _time_up_result(algorithm, time_limit, nodes):
         "TIME_LIMIT_EXCEEDED", "搜尋超過時間上限",
         {"algorithm": algorithm, "time_limit": time_limit, "nodes": nodes})])
 
+def _time_up(start, time_limit):
+    """是否已超過時間上限。"""
+    return time_limit is not None and time.perf_counter() - start >= time_limit
 
 class _Backtracker:
     """回溯搜尋的狀態：目前選的課、工作用 State、節點數與找到的解。"""
@@ -115,7 +118,7 @@ class _Backtracker:
             self.suffix[i] = self.suffix[i + 1] + credits[prep["candidates"][i]]
 
     def _check_time(self):
-        if self.time_limit is not None and time.perf_counter() - self.start >= self.time_limit:
+        if _time_up(self.start, self.time_limit):
             raise _TimeUp
 
     def visit(self, i, credits):
@@ -178,7 +181,7 @@ def _evaluate_subset(state, prep, combo):
             return None
         work.enrollments.add((student_id, course_id))
         credits = new_credits
-    if credits < prep["min_credits"] or credits > max_credits:
+    if credits < prep["min_credits"]:
         return None
     return credits
 
@@ -201,7 +204,7 @@ def search_brute_force(state, criteria, time_limit=DEFAULT_TIME_LIMIT):
         for size in range(len(candidates) + 1):
             for combo in itertools.combinations(candidates, size):
                 nodes += 1
-                if time_limit is not None and time.perf_counter() - start >= time_limit:
+                if _time_up(start, time_limit):
                     raise _TimeUp
                 if not required.issubset(combo):
                     continue
@@ -211,3 +214,4 @@ def search_brute_force(state, criteria, time_limit=DEFAULT_TIME_LIMIT):
     except _TimeUp:
         return _time_up_result("brute_force", time_limit, nodes)
     return _finish("brute_force", prep, solutions, nodes, start)
+    
