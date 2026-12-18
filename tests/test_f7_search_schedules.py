@@ -85,3 +85,36 @@ def test_search_schedules_invalid_algorithm():
     assert res["data"] is None
     assert res["errors"][0]["code"] == "INVALID_FIELD"
     assert res["errors"][0]["detail"] == {"field": "algorithm"}
+
+@pytest.mark.boundary
+def test_search_schedules_time_limit_exceeded():
+    state = _make_state()
+    _add(state, C1, 3, 2, "2", "R101")
+    res = search_schedules(state, {"student_id": STUDENT_ID}, time_limit=0)
+    assert res["ok"] is False
+    assert res["data"] is None
+    assert res["errors"][0]["code"] == "TIME_LIMIT_EXCEEDED"
+
+
+@pytest.mark.error
+def test_search_schedules_invalid_criteria_returns_f5_error():
+    state = _make_state()
+    res = search_schedules(state, {"student_id": "999999999"})
+    assert res["ok"] is False
+    assert res["data"] is None
+    assert res["errors"][0]["code"] == "NOT_FOUND"
+
+
+@pytest.mark.normal
+def test_search_schedules_tie_breaks_by_course_ids():
+    state = _make_state()
+    _add(state, C2, 3, 2, "2", "R101")  # 先加入 C2，確認排序非依加入順序
+    _add(state, C1, 3, 2, "3", "R101")
+    criteria = {"student_id": STUDENT_ID, "min_credits": 3, "max_credits": 3}
+    res = search_schedules(state, criteria)
+    assert res["ok"] is True
+    schedules = res["data"]["schedules"]
+    assert len(schedules) == 2
+    assert schedules[0]["total_score"] == schedules[1]["total_score"]
+    assert [s["course_ids"] for s in schedules] == [[C1], [C2]]
+    
