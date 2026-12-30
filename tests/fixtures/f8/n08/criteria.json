@@ -1,0 +1,16 @@
+{
+  "blocked_slots": [],
+  "max_credits": 12,
+  "min_credits": 8,
+  "preferred_days": [
+    2,
+    4
+  ],
+  "required_courses": [],
+  "student_id": "115590001",
+  "wanted_courses": [
+    "1150001",
+    "1150003",
+    "1150006"
+  ]
+}

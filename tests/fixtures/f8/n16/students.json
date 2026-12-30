@@ -1,0 +1,11 @@
+{
+  "records": [
+    {
+      "credit_limit": 24,
+      "department": "資工三甲",
+      "name": "學生1",
+      "student_id": "115590001"
+    }
+  ],
+  "version": 1
+}
