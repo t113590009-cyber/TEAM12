@@ -60,6 +60,20 @@ def _write_json(path, payload):
         raise
 
 
+def _backup_if_broken(folder, name):
+    """既有檔案損毀時先複製成 .bak。成功或不需備份回傳 None，失敗回傳錯誤。"""
+    _, problem = _read_json(folder, name)
+    if problem is None or problem["code"] != "INVALID_FILE":
+        return None
+    path = os.path.join(folder, name)
+    try:
+        shutil.copyfile(path, path + ".bak")
+    except OSError as exc:
+        return make_error("INVALID_FILE", "損毀檔備份失敗，保留原檔",
+                          {"file": name, "reason": "BACKUP_FAILED", "os_error": str(exc)})
+    return None
+
+
 def save_all(state, folder):
     """Input: state、資料夾路徑。
     Process: 資料夾不存在就建立；把 State 分成五個 JSON 檔寫出（UTF-8、ensure_ascii=False、
@@ -77,15 +91,10 @@ def save_all(state, folder):
                                              {"file": str(folder), "reason": "WRITE_FAILED",
                                               "os_error": str(exc)})])
     for name in ALL_FILES:
-        path = os.path.join(folder, name)
-        _, problem = _read_json(folder, name)
-        if problem is not None and problem["code"] == "INVALID_FILE":
-            try:
-                shutil.copyfile(path, path + ".bak")
-            except OSError as exc:
-                errors.append(make_error("INVALID_FILE", "損毀檔備份失敗，保留原檔",
-                                         {"file": name, "reason": "BACKUP_FAILED", "os_error": str(exc)}))
-                continue
+        backup_error = _backup_if_broken(folder, name)
+        if backup_error is not None:
+            errors.append(backup_error)
+            continue
         try:
             _write_json(os.path.join(folder, name), payloads[name])
             written.append(name)
