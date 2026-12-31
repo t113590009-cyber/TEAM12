@@ -6,6 +6,7 @@ save_all / load_all 把 State 存成資料夾下的五個 JSON 檔，或從資�
 """
 import json
 import os
+import shutil
 
 from src.common.result import make_error, make_result
 from src.common.state import State
@@ -76,6 +77,15 @@ def save_all(state, folder):
                                              {"file": str(folder), "reason": "WRITE_FAILED",
                                               "os_error": str(exc)})])
     for name in ALL_FILES:
+        path = os.path.join(folder, name)
+        _, problem = _read_json(folder, name)
+        if problem is not None and problem["code"] == "INVALID_FILE":
+            try:
+                shutil.copyfile(path, path + ".bak")
+            except OSError as exc:
+                errors.append(make_error("INVALID_FILE", "損毀檔備份失敗，保留原檔",
+                                         {"file": name, "reason": "BACKUP_FAILED", "os_error": str(exc)}))
+                continue
         try:
             _write_json(os.path.join(folder, name), payloads[name])
             written.append(name)
